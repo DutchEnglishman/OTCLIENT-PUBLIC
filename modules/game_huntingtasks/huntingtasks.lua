@@ -161,7 +161,8 @@ local function refreshDetail()
         end
         fact('factLevel', tr('Next stage'), nextStage)
     else
-        fact('factLevel', tr('Recommended level'), tostring(task.level))
+        -- "Recommended level" did not fit in the box (cut to "Recommended le").
+        fact('factLevel', tr('Suggested level'), tostring(task.level))
     end
     fact('factRuns', tr('Completed'), string.format('%d / %d', task.runs, state.maxRuns))
 

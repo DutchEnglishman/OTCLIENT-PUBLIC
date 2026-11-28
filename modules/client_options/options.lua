@@ -496,7 +496,9 @@ function setOption(key, value, force)
     end
 
 
-    -- change value for keybind updates
+    -- change value for keybind updates. Every panel, not just the first one
+    -- holding the key: "Show loot messages on screen" is on both the Console
+    -- and the Appearance page and both must follow.
     for _, panel in pairs(panels) do
         local widget = panel:recursiveGetChildById(key)
         if widget then
@@ -507,7 +509,6 @@ function setOption(key, value, force)
             elseif widget:recursiveGetChildById('valueBar') then
                 widget:recursiveGetChildById('valueBar'):setValue(value)
             end
-            break
         end
     end
 

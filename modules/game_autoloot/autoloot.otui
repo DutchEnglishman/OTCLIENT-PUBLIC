@@ -351,7 +351,7 @@ MainWindow
       AutoLootSlot
         id: autoLootSlot20
 
-    // Opens Settings > Interface > Colors (modules/game_colors).
+    // Opens Settings > Interface > Appearance (modules/game_colors).
     // It sits in the free space under the slots: the bottom row has no room
     // left without squeezing the daily bank amount.
     HorizontalSeparator
@@ -365,8 +365,8 @@ MainWindow
 
     QtButton
       id: colorsButton
-      !text: tr('Colors')
-      !tooltip: tr('Choose the colors of your loot messages, the value prices, loot alerts and backpack frames')
+      !text: tr('Appearance')
+      !tooltip: tr('Choose the colors of your loot messages, the value prices, sparkles and backpack frames')
       size: 90 20
       anchors.bottom: parent.bottom
       anchors.horizontalCenter: parent.horizontalCenter

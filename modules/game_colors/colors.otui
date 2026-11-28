@@ -1,4 +1,4 @@
-// Settings > Interface > Colors. Built from the options window's own
+// Settings > Interface > Appearance (was Colors). Built from the options window's own
 // pieces: SmallReversedQtPanel rows, QtComboBox, QtButton, QtCheckBox and the
 // help icon, the console's 3-pixel frame for the preview, and the HUD page's
 // UIScrollArea + VerticalScrollBar, so it reads like every other page there.
@@ -27,7 +27,7 @@ ColorsHeader < UIWidget
     color: $textBright
     text-auto-resize: true
 
-  // The two tick columns, each label centred over its tick box in the rows.
+  // The tick column, its label centred over its tick box in the rows.
   Label
     id: sparkleTitle
     !text: tr('Sparkle')
@@ -35,16 +35,6 @@ ColorsHeader < UIWidget
     anchors.horizontalCenter: parent.right
     anchors.bottom: parent.bottom
     margin-left: -27
-    color: $textDim
-    text-auto-resize: true
-
-  Label
-    id: alertTitle
-    !text: tr('Message')
-    !tooltip: tr('Message: when this drops, a line like "Loot alert from a demon: a fire sword" also shows in the middle of your screen.')
-    anchors.horizontalCenter: parent.right
-    anchors.bottom: parent.bottom
-    margin-left: -83
     color: $textDim
     text-auto-resize: true
 
@@ -73,18 +63,9 @@ ColorsRow < SmallReversedQtPanel
     width: 14
     !tooltip: tr('Make the corpse sparkle in this color until you open it')
 
-  // Message: "Loot alert from ..." in the middle of the screen (client only).
-  QtCheckBox
-    id: alert
-    anchors.right: sparkle.left
-    anchors.verticalCenter: parent.verticalCenter
-    margin-right: 42
-    width: 14
-    !tooltip: tr('Also show this drop as a message in the middle of the screen')
-
   QtButton
     id: change
-    anchors.right: alert.left
+    anchors.right: sparkle.left
     anchors.verticalCenter: parent.verticalCenter
     margin-right: 14
     size: 60 18
@@ -364,7 +345,7 @@ ColorsProfiles < UIWidget
       size: 64 20
 
     UIWidget
-      !tooltip: tr('A profile holds everything on this page: colors, prices, item lists, alerts, markers and switches. Changes save into the profile you are on. Saved on this computer.')
+      !tooltip: tr('A profile holds everything on this page: colors, prices, item lists, sparkles, markers and switches. Changes save into the profile you are on. Saved on this computer.')
       image-source: /images/icons/show_gui_help_grey
       size: 12 12
       anchors.right: parent.right
@@ -423,7 +404,7 @@ ColorsProfiles < UIWidget
 
 // The block under the rows: one switch and sharing.
 ColorsExtras < UIWidget
-  height: 127
+  height: 152
   margin-top: 6
 
   Label
@@ -435,12 +416,31 @@ ColorsExtras < UIWidget
     color: $textBright
     text-auto-resize: true
 
+  // The same option as "Show loot messages on screen" on the Console page
+  // (client_options showLootOnScreen): ticking one ticks the other.
   SmallReversedQtPanel
-    id: namesRow
+    id: screenRow
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.top: title.bottom
     margin-top: 4
+    height: 22
+
+    QtCheckBox
+      id: showLootOnScreen
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      !text: tr('Show loot messages on screen')
+      !tooltip: tr('Also on the Console page: ticking one ticks both.')
+      color: $textColor
+
+  SmallReversedQtPanel
+    id: namesRow
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: screenRow.bottom
+    margin-top: 3
     height: 22
 
     QtCheckBox
@@ -449,7 +449,7 @@ ColorsExtras < UIWidget
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
       !text: tr('Color item names (loot and "You see" lines)')
-      !tooltip: tr('Off shows every item name in the Loot lines color. Messages and sparkles still work.')
+      !tooltip: tr('Off shows every item name in the Loot lines color. Sparkles still work.')
       color: $textColor
 
   SmallReversedQtPanel

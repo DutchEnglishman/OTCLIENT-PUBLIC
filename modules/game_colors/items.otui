@@ -93,7 +93,7 @@ MainWindow
 
   Label
     id: searchLabel
-    !text: tr('Or search by name (2 letters or more):')
+    !text: tr('Or search what the traders buy (2 letters or more):')
     anchors.top: traderRow.bottom
     anchors.left: parent.left
     margin-top: 10

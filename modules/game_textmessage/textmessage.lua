@@ -495,7 +495,7 @@ function displayMessage(mode, text)
     end
     -- Loot goes to Server Log for everyone and also to the Loot tab for
     -- premium players. It flashes green on screen only for players who switch
-    -- showLootOnScreen on (Settings > Interface > Console).
+    -- showLootOnScreen on (Settings > Interface > Console, also on Appearance).
     --
     -- Matched on the text because protocol 860 has no loot message mode:
     -- MessageModes.Loot is a 10.x addition. The server
@@ -527,14 +527,6 @@ function displayMessage(mode, text)
         end
         if modules.client_options.getOption('showLootOnScreen') then
             showOnScreen(MessageSettings.centerGreen, text, coloredText)
-        end
-        -- The Alert ticks on the Colors page (modules/game_colors): the drops
-        -- the player asked to hear about, alone, in the middle of the screen --
-        -- shown whether or not loot itself is shown on screen.
-        local colors = modules.game_colors
-        local alert = colors and colors.lootAlert and colors.lootAlert(text)
-        if alert then
-            showOnScreen(recolored(MessageSettings.centerWhite, textColor('lootText')), alert.plain, alert.colored)
         end
         return
     end

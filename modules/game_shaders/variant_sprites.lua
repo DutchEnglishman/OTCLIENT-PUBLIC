@@ -579,4 +579,8 @@ VARIANT_SPRITE_LOOKTYPES = {
     [2099] = true,
     [2100] = true,
     [2101] = true,
+    [2102] = true,
+    [2103] = true,
+    [2104] = true,
+    [2105] = true,
 }

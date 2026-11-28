@@ -1,4 +1,4 @@
--- Colors (Settings > Interface > Colors).
+-- Appearance (Settings > Interface > Appearance; the page was called Colors).
 --
 -- What a player can change here:
 --
@@ -36,15 +36,19 @@
 -- player's loot with them (LootColors.setPlayerSteps, OTSERV
 -- data/scripts/loot_colors/loot_colors.lua).
 --
--- MESSAGE AND SPARKLE. Two ticks per loot row. Message: that kind of drop is
--- also shown in the middle of the screen (game_textmessage calls lootAlert()
--- for every loot line; client only). Sparkle: a corpse holding that kind
--- sparkles in its color for this player until opened (the ticked kinds go to
--- the server with the prices, LootColors.setPlayerSparkles). In the code the
--- Message ticks are still called "alerts".
+-- SPARKLE. One tick per loot row: a corpse holding that kind sparkles in its
+-- color for this player until opened (the ticked kinds go to the server with
+-- the prices, LootColors.setPlayerSparkles). There was a second tick,
+-- Message, that put the ticked drops in a line of their own in the middle of
+-- the screen; it was taken out, as players who show loot on screen got the
+-- same drops twice. Old profiles and share codes still hold "alerts": ignored.
+--
+-- LOOT ON SCREEN. The "Show loot messages on screen" box on this page is the
+-- same option as the one on the Console page (client_options
+-- showLootOnScreen): ticking either ticks both.
 --
 -- ITEMS. Every price range has an Items button: items the player puts there
--- always read that range's color (and its alert), whatever they sell for --
+-- always read that range's color (and its sparkle), whatever they sell for --
 -- unless they drop with a rare, epic or legendary roll, which still shows.
 -- They are found by name in the autoloot item catalog (game_autoloot
 -- items.lua, server and client ids), or loaded all at once from what a trader
@@ -458,7 +462,6 @@ local state = {
     set = 'standard',
     custom = {},
     steps = copyList(DEFAULT_STEPS),
-    alerts = {},
     sparkles = {}, -- kinds whose corpses sparkle (sent to the server)
     colorNames = true,
     markers = false, -- "[R]" etc. after item names in loot lines
@@ -769,31 +772,6 @@ function colorLootHead(text)
     return markVariants(head) .. rest
 end
 
--- Called by game_textmessage for every "Loot of ..." line, with the text as
--- the server sent it. Returns nil, or the plain and colored alert text when
--- the line holds a kind of drop the player ticked Message on.
-function lootAlert(text)
-    if next(state.alerts) == nil then
-        return nil
-    end
-    local monster = text:match('^Loot of (.-):') or 'a monster'
-    local plain, colored = {}, {}
-    for entry in text:gmatch('{(.-)}') do
-        local name, code = entry:match('^(.*), (#%x%x%x%x%x%x)$')
-        local key = code and KEY_BY_CODE[normalize(code)]
-        if key and state.alerts[key] then
-            name = name .. (state.markers and markerFor(key) or '')
-            plain[#plain + 1] = name
-            colored[#colored + 1] = '{' .. name .. ', ' .. (state.colorNames and apartFrom(colorFor(key), colorFor('lootText')) or colorFor('lootText')) .. '}'
-        end
-    end
-    if #plain == 0 then
-        return nil
-    end
-    local head = tr('Loot alert from') .. ' ' .. monster .. ': '
-    return { plain = head .. table.concat(plain, ', '), colored = markVariants(head) .. table.concat(colored, ', ') }
-end
-
 -- Backpack frames ------------------------------------------------------------
 
 local function catalog()
@@ -971,7 +949,6 @@ local function resetState()
     state.set = 'standard'
     state.custom = {}
     state.steps = copyList(DEFAULT_STEPS)
-    state.alerts = {}
     state.sparkles = copyList(DEFAULT_SPARKLES)
     state.colorNames = true
     state.markers = false
@@ -1005,14 +982,11 @@ local function loadSettings(saved)
     if saved.sparklesChosen ~= nil then
         state.sparkles = {}
     end
-    for field, ticks in pairs({ alerts = state.alerts, sparkles = state.sparkles }) do
-        if type(saved[field]) == 'table' then
-            for key, on in pairs(saved[field]) do
-                local slot = SLOT_BY_KEY[key]
-                if slot and not slot.noAlert and not (field == 'sparkles' and slot.noSparkle)
-                    and (on == true or on == 'true') then
-                    ticks[key] = true
-                end
+    if type(saved.sparkles) == 'table' then
+        for key, on in pairs(saved.sparkles) do
+            local slot = SLOT_BY_KEY[key]
+            if slot and not slot.noAlert and not slot.noSparkle and (on == true or on == 'true') then
+                state.sparkles[key] = true
             end
         end
     end
@@ -1077,7 +1051,6 @@ local function snapshot()
         set = state.set,
         custom = copyList(state.custom),
         steps = copyList(state.steps),
-        alerts = copyList(state.alerts),
         sparkles = copyList(state.sparkles),
         sparklesChosen = true,
         colorNames = state.colorNames,
@@ -1486,11 +1459,6 @@ function setValueFrames(on)
     refreshFramesSoon()
 end
 
-local function setAlert(key, on)
-    state.alerts[key] = on or nil
-    saveSettings()
-end
-
 local function setSparkle(key, on)
     state.sparkles[key] = on or nil
     saveSettings()
@@ -1767,10 +1735,10 @@ function openPicker(key)
     picker:focus()
 end
 
--- Opens Settings on this page (the Colors button in the autoloot window
+-- Opens Settings on this page (the Appearance button in the autoloot window
 -- calls this).
 function open()
-    modules.client_options.openOptionsCategory('Interface', 'Colors')
+    modules.client_options.openOptionsCategory('Interface', 'Appearance')
 end
 
 -- Items ----------------------------------------------------------------------
@@ -1824,20 +1792,75 @@ local function changedPins()
     refreshItemsWindow()
 end
 
-local function pinItem(serverId)
+-- The catalog has one row per server item, so a name often comes two to eight
+-- times (copies of one item on other ids). The search and the list of items in
+-- a range show each name once, and a click puts in or takes out every id with
+-- that name, so the loot line gets the color whichever copy drops.
+local idsByName
+
+local function sameNameIds(name)
+    if not idsByName then
+        local list = catalog()
+        if not list then
+            return {}
+        end
+        idsByName = {}
+        for _, data in ipairs(list) do
+            local key = data.name:lower()
+            local ids = idsByName[key]
+            if not ids then
+                ids = {}
+                idsByName[key] = ids
+            end
+            ids[#ids + 1] = data.serverId
+        end
+    end
+    return idsByName[name:lower()] or {}
+end
+
+-- The range an item name is in: the open one if any of its ids is in it,
+-- else the first other range one of them is in, else nil.
+local function nameRange(name)
+    local other
+    for _, serverId in ipairs(sameNameIds(name)) do
+        local range = state.pins[serverId]
+        if range == itemsStep then
+            return range
+        end
+        other = other or range
+    end
+    return other
+end
+
+local function pinName(name)
     if not itemsStep then
         return
     end
-    if not state.pins[serverId] and pinCount() >= MAX_PINS then
+    local ids = sameNameIds(name)
+    local new = 0
+    for _, serverId in ipairs(ids) do
+        if not state.pins[serverId] then
+            new = new + 1
+        end
+    end
+    if new > 0 and pinCount() + new > MAX_PINS then
         setItemsCount(tr('Full: at most') .. ' ' .. MAX_PINS .. ' ' .. tr('items'), true)
         return
     end
-    state.pins[serverId] = itemsStep
+    for _, serverId in ipairs(ids) do
+        state.pins[serverId] = itemsStep
+    end
     changedPins()
 end
 
-local function unpinItem(serverId)
-    state.pins[serverId] = nil
+-- Takes the name out of the open range only; a copy left in another range
+-- (from before names were grouped) stays there.
+local function unpinName(name)
+    for _, serverId in ipairs(sameNameIds(name)) do
+        if state.pins[serverId] == itemsStep then
+            state.pins[serverId] = nil
+        end
+    end
     changedPins()
 end
 
@@ -1880,6 +1903,59 @@ function loadTrader()
     setItemsCount(text, full > 0)
 end
 
+-- Small corpses can be picked up, so they passed the pickupable check and
+-- filled the results ("dead rat", "slain ...", "remains of ...").
+local CORPSE_PREFIXES = { 'dead ', 'slain ', 'remains of ' }
+
+local function isCorpseName(lowerName)
+    for _, prefix in ipairs(CORPSE_PREFIXES) do
+        if lowerName:sub(1, #prefix) == prefix then
+            return true
+        end
+    end
+    return false
+end
+
+-- Walls, floors and furniture share the catalog; only things that can lie in
+-- a corpse are worth listing. Remembered per client id, as every keystroke
+-- searches the whole catalog.
+local pickupableByClientId = {}
+
+local function canLieInCorpse(clientId)
+    local known = pickupableByClientId[clientId]
+    if known == nil then
+        local thing = Item.create(clientId, 1)
+        known = thing and thing:isPickupable() or false
+        pickupableByClientId[clientId] = known
+    end
+    return known
+end
+
+-- The search shows only what the traders in item_values.lua buy (Rashid, the
+-- djinns and Bo: the trader list in this window). New loot goes to Rashid, so
+-- it shows up here once the lists are regenerated. Kept by name, so every
+-- copy of an item counts. Without trader lists every item shows, as before.
+local traderNames
+
+local function isTraderItem(lowerName)
+    if not traderNames then
+        local list, byServerId = catalog()
+        if not list then
+            return true
+        end
+        traderNames = {}
+        for _, trader in ipairs(VALUES.traders) do
+            for _, serverId in ipairs(trader.items) do
+                local data = byServerId[serverId]
+                if data then
+                    traderNames[data.name:lower()] = true
+                end
+            end
+        end
+    end
+    return next(traderNames) == nil or traderNames[lowerName] == true
+end
+
 local function runItemSearch(text)
     if not itemsWindow then
         return
@@ -1892,28 +1968,38 @@ local function runItemSearch(text)
     if text:len() < 2 or not list then
         return
     end
-    local shown = 0
+    -- One icon per name. Names that start with the text come first, then the
+    -- ones that only hold it ("fi": fire sword before chest of fish).
+    local starts, holds, seen = {}, {}, {}
     for _, data in ipairs(list) do
-        if shown >= ITEM_SEARCH_MAX then
+        if #starts >= ITEM_SEARCH_MAX then
             break
         end
-        if data.name:lower():find(text, 1, true) then
-            -- Walls, floors and furniture share the catalog; only things that
-            -- can lie in a corpse are worth listing.
-            local thing = Item.create(data.clientId, 1)
-            if thing and thing:isPickupable() then
-                local tooltip = data.name
-                local range = state.pins[data.serverId]
-                if range == itemsStep then
-                    tooltip = tooltip .. '\n' .. tr('Already in this color')
-                elseif range then
-                    tooltip = tooltip .. '\n' .. tr('Now in') .. ' ' .. rangeLabel(range) .. ': ' .. tr('click to move it here')
-                end
-                itemWidget(panel, data, tooltip, function()
-                    pinItem(data.serverId)
-                end)
-                shown = shown + 1
+        local name = data.name:lower()
+        local at = not seen[name] and name:find(text, 1, true)
+        if at and (at == 1 or #holds < ITEM_SEARCH_MAX) and isTraderItem(name) and not isCorpseName(name)
+            and canLieInCorpse(data.clientId) then
+            seen[name] = true
+            table.insert(at == 1 and starts or holds, data)
+        end
+    end
+    local shown = 0
+    for _, group in ipairs({ starts, holds }) do
+        for _, data in ipairs(group) do
+            if shown >= ITEM_SEARCH_MAX then
+                return
             end
+            local tooltip = data.name
+            local range = nameRange(data.name)
+            if range == itemsStep then
+                tooltip = tooltip .. '\n' .. tr('Already in this color')
+            elseif range then
+                tooltip = tooltip .. '\n' .. tr('Now in') .. ' ' .. rangeLabel(range) .. ': ' .. tr('click to move it here')
+            end
+            itemWidget(panel, data, tooltip, function()
+                pinName(data.name)
+            end)
+            shown = shown + 1
         end
     end
 end
@@ -1926,13 +2012,15 @@ refreshItemsWindow = function()
     local panel = itemsWindow.pinnedPanel
     panel:destroyChildren()
     local count = 0
+    local shownNames = {}
     for _, entry in ipairs(pinList()) do
         local serverId, range = entry[1], entry[2]
         if range == itemsStep then
             local data = byServerId[serverId]
-            if data then
+            if data and not shownNames[data.name:lower()] then
+                shownNames[data.name:lower()] = true
                 itemWidget(panel, data, data.name .. '\n' .. tr('Click to remove'), function()
-                    unpinItem(serverId)
+                    unpinName(data.name)
                 end)
                 count = count + 1
             end
@@ -2407,7 +2495,6 @@ local function buildRows(list)
     for _, group in ipairs(GROUPS) do
         local header = g_ui.createWidget('ColorsHeader', list)
         header.title:setText(tr(group.title))
-        header.alertTitle:setVisible(group.alerts == true)
         header.sparkleTitle:setVisible(group.alerts == true)
         for _, slot in ipairs(SLOTS) do
             if slot.group == group.id then
@@ -2420,13 +2507,8 @@ local function buildRows(list)
                     openPicker(slot.key)
                 end
                 if slot.noAlert then
-                    row.alert:setVisible(false)
                     row.sparkle:setVisible(false)
                 else
-                    row.alert:setChecked(state.alerts[slot.key] == true)
-                    row.alert.onCheckChange = function(_, checked)
-                        setAlert(slot.key, checked)
-                    end
                     if slot.noSparkle then
                         row.sparkle:setVisible(false)
                     else
@@ -2465,6 +2547,13 @@ local function buildRows(list)
     extras.markersRow.markers:setChecked(state.markers)
     extras.markersRow.markers.onCheckChange = function(_, checked)
         setMarkers(checked)
+    end
+    -- Same option as on the Console page; client_options.setOption ticks
+    -- every box with this id, so the two stay the same.
+    local lootBox = extras.screenRow.showLootOnScreen
+    lootBox:setChecked(modules.client_options.getOption('showLootOnScreen') == true)
+    lootBox.onCheckChange = function(_, checked)
+        modules.client_options.setOption('showLootOnScreen', checked)
     end
     extras.onlyRow.onlyColored:setChecked(state.onlyColored)
     extras.onlyRow.onlyColored.onCheckChange = function(_, checked)
@@ -2538,7 +2627,7 @@ function init()
         end
     end
 
-    modules.client_options.addButton('Interface', 'Colors', optionPanel)
+    modules.client_options.addButton('Interface', 'Appearance', optionPanel)
 
     connect(g_game, { onGameStart = sendSteps })
     connect(g_game, { onGameStart = onGameStartProfile, onGameEnd = onGameStartProfile })
@@ -2573,7 +2662,7 @@ function terminate()
     closePicker()
     closeItems()
     closeMarkers()
-    modules.client_options.removeButton('Interface', 'Colors')
+    modules.client_options.removeButton('Interface', 'Appearance')
     if optionPanel then
         optionPanel:destroy()
         optionPanel = nil
