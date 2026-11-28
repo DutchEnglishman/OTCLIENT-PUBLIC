@@ -226,12 +226,22 @@ local altActive = false
 local shownPayload = nil
 local shownItem = nil
 
+-- Holding Alt also LOCKS the tooltip: it stops following the cursor, the window
+-- takes the mouse, and each socket icon becomes hoverable, showing the gem in it
+-- (the server's G lines, one per filled socket in fill order). A hover-out that
+-- arrives while locked is remembered rather than obeyed, and carried out when
+-- Alt is let go.
+local hideOnUnlock = false
+local gemWindow = nil
+local GEM_NAME_COLOR = '#FFFFFF'
+
 -- Forward declaration: renderTooltip (below) calls this, but it's defined
 -- further down next to init(). Lua binds locals at compile time, so without
--- this it would resolve to nil. renderTooltip is forward-declared for the same
--- reason: the Alt poll above it calls it.
+-- this it would resolve to nil. renderTooltip and hideTooltip are
+-- forward-declared for the same reason: the Alt poll above them calls them.
 local ensureWidget
 local renderTooltip
+local hideTooltip
 
 local function positionKey(pos)
     return string.format('%d,%d,%d', pos.x, pos.y, pos.z)
@@ -269,18 +279,33 @@ local function startAltPoll()
             return
         end
         if g_keyboard.isAltPressed() ~= altActive then
+            if altActive and hideOnUnlock then
+                hoveredWidget = nil
+                hideTooltip()
+                return
+            end
             renderTooltip(shownPayload, shownItem)
         end
     end, ALT_POLL_MS)
 end
 
-local function hideTooltip()
+function hideTooltip()
     stopAltPoll()
     shownPayload = nil
     shownItem = nil
+    altActive = false
+    hideOnUnlock = false
+    if gemWindow then
+        gemWindow:hide()
+    end
     if tooltipWindow then
+        tooltipWindow:setPhantom(true)
         tooltipWindow:hide()
     end
+end
+
+local function isLocked()
+    return altActive and tooltipWindow ~= nil and tooltipWindow:isVisible()
 end
 
 local function moveTooltip()
@@ -303,6 +328,12 @@ local function moveTooltip()
     end
 
     tooltipWindow:setPosition({ x = math.max(0, x), y = math.max(0, y) })
+end
+
+local function followMouse()
+    if not isLocked() then
+        moveTooltip()
+    end
 end
 
 -- payload is "<tag>=<text>\t<tag>=<text>..."; A (attributes) repeats.
@@ -350,18 +381,19 @@ end
 -- style defaults to the body line. The weight passes its own so it can be a
 -- size smaller; the outline copies have to use the SAME style, or they would be
 -- drawn at a different size than the text they sit behind.
-local function createOutlinedLabel(text, color, style)
+local function createOutlinedLabel(text, color, style, parent)
     style = style or 'ItemTooltipLine'
+    parent = parent or tooltipWindow
 
     local shadows = {}
     for _, offset in ipairs(OUTLINE_OFFSETS) do
-        local shadow = g_ui.createWidget(style, tooltipWindow)
+        local shadow = g_ui.createWidget(style, parent)
         shadow:setText(text)
         shadow:setColor('#000000')
         shadows[#shadows + 1] = { widget = shadow, dx = offset[1], dy = offset[2] }
     end
 
-    local label = g_ui.createWidget(style, tooltipWindow)
+    local label = g_ui.createWidget(style, parent)
     label:setText(text)
     label:setColor(color)
 
@@ -412,6 +444,62 @@ local function placeOutlinedLabel(entry, x, y, width)
     label:setMarginTop(y)
 end
 
+local function hideGemPopup()
+    if gemWindow then
+        gemWindow:hide()
+    end
+end
+
+-- The hovered socket's gem, in a small window of the tooltip's own style
+-- centred above the socket (below it when there is no room above).
+local function showGemPopup(socket)
+    if not gemWindow or socket:isDestroyed() then
+        return
+    end
+
+    gemWindow:destroyChildren()
+
+    local entries = {}
+    local width, height = 0, 0
+    for line in (socket.gemText or 'Empty Socket'):gmatch('[^|]+') do
+        local color = #entries == 0 and GEM_NAME_COLOR or SECTION_COLORS.P
+        local entry = createOutlinedLabel(line, color, nil, gemWindow)
+        entries[#entries + 1] = entry
+        width = math.max(width, entry.widget:getWidth())
+        height = height + entry.widget:getHeight()
+    end
+
+    local innerWidth = width + CONTENT_PAD
+    local size = { width = innerWidth + PADDING * 2, height = height + PADDING * 2 }
+    gemWindow:setSize(size)
+
+    local y = PADDING
+    for _, entry in ipairs(entries) do
+        placeOutlinedLabel(entry, PADDING, y, innerWidth)
+        y = y + entry.widget:getHeight()
+    end
+
+    local rect = socket:getRect()
+    local x = rect.x + math.floor((rect.width - size.width) / 2)
+    local top = rect.y - size.height - 2
+    if top < 0 then
+        top = rect.y + rect.height + 2
+    end
+    x = math.max(0, math.min(x, g_window.getWidth() - size.width))
+
+    gemWindow:setPosition({ x = x, y = top })
+    gemWindow:show()
+    gemWindow:raise()
+end
+
+local function onSocketHover(socket, hovered)
+    if hovered then
+        showGemPopup(socket)
+    else
+        hideGemPopup()
+    end
+end
+
 -- Built in two passes: create-and-measure everything first, size the window
 -- once, then place. Nothing here may resize the window from inside a layout
 -- pass -- an auto-fitting layout plus an explicit setSize fed back into each
@@ -436,6 +524,7 @@ function renderTooltip(payload, item)
     end
 
     tooltipWindow:destroyChildren()
+    hideGemPopup()
 
     local sections, rarityId, weight = parseSections(payload)
     local rarityColor = rarityColorOf(rarityId)
@@ -449,6 +538,9 @@ function renderTooltip(payload, item)
     -- splitPair takes the LAST ': ', so the suffix lands in the value column
     -- beside the number it qualifies rather than breaking the pair.
     altActive = g_keyboard.isAltPressed()
+    -- Locked, the window has to take the mouse, or the item under it would
+    -- take the hover and the sockets could never be reached.
+    tooltipWindow:setPhantom(not altActive)
     if altActive and sections.A and sections.Q then
         for i, text in ipairs(sections.A) do
             local max = sections.Q[i]
@@ -517,9 +609,16 @@ function renderTooltip(payload, item)
                         for i = 1, inRow do
                             -- Filled sockets run from the left, so the socket's
                             -- position in the whole row IS its index into fill.
-                            local kind = fill:sub(first + i - 1, first + i - 1)
-                            widgets[i] = g_ui.createWidget(
+                            local index = first + i - 1
+                            local kind = fill:sub(index, index)
+                            local socket = g_ui.createWidget(
                                 SOCKET_STYLES[kind] or SOCKET_STYLE_EMPTY, tooltipWindow)
+                            if altActive then
+                                socket.gemText = sections.G and sections.G[index]
+                                socket:setPhantom(false)
+                                connect(socket, { onHoverChange = onSocketHover })
+                            end
+                            widgets[i] = socket
                         end
 
                         local rowWidth = inRow * SOCKET_WIDTH + (inRow - 1) * SOCKET_GAP
@@ -904,6 +1003,7 @@ function showSharedTooltip(payload, clientId, count)
     -- Deliberately not tied to a hovered widget -- a stale hover reply must not
     -- paint over this, and clearHover must not take it away.
     hoveredWidget = nil
+    hideOnUnlock = false
 
     if not payload or payload == '' then
         hideTooltip()
@@ -919,6 +1019,10 @@ function showSharedTooltip(payload, clientId, count)
 end
 
 function hideSharedTooltip()
+    if isLocked() then
+        hideOnUnlock = true
+        return
+    end
     hideTooltip()
 end
 
@@ -950,6 +1054,7 @@ function requestTooltip(widget)
         return
     end
 
+    hideOnUnlock = false
     nextRequestId = nextRequestId + 1
     pending[nextRequestId] = { widget = widget, key = positionKey(pos) }
     protocolGame:sendExtendedOpcode(TOOLTIP_OPCODE,
@@ -958,6 +1063,12 @@ end
 
 function clearHover(widget)
     if hoveredWidget == widget then
+        -- Leaving the item is how the mouse gets to the sockets, so a locked
+        -- tooltip stays until Alt is released.
+        if isLocked() then
+            hideOnUnlock = true
+            return
+        end
         hoveredWidget = nil
         hideTooltip()
     end
@@ -982,7 +1093,10 @@ function ensureWidget()
         g_ui.importStyle('itemtooltip')
         tooltipWindow = g_ui.createWidget('ItemTooltipWindow', rootWidget)
         tooltipWindow:hide()
-        connect(rootWidget, { onMouseMove = moveTooltip })
+        gemWindow = g_ui.createWidget('ItemTooltipWindow', rootWidget)
+        gemWindow:setId('itemTooltipGemWindow')
+        gemWindow:hide()
+        connect(rootWidget, { onMouseMove = followMouse })
     end)
 
     if not ok then
@@ -1018,12 +1132,20 @@ function terminate()
     -- onMouseMove is only connected once the widget is built (lazily, on
     -- first tooltip), so only disconnect it if that actually happened.
     if tooltipWindow then
-        disconnect(rootWidget, { onMouseMove = moveTooltip })
+        disconnect(rootWidget, { onMouseMove = followMouse })
         if not tooltipWindow:isDestroyed() then
             tooltipWindow:destroy()
         end
         tooltipWindow = nil
     end
+    if gemWindow then
+        if not gemWindow:isDestroyed() then
+            gemWindow:destroy()
+        end
+        gemWindow = nil
+    end
+    hideOnUnlock = false
+    altActive = false
     pending = {}
     hoveredWidget = nil
 end
