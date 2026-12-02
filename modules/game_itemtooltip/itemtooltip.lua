@@ -57,7 +57,7 @@ end
 local SECTION_GROUPS = {
     { 'R', 'L' },
     { 'S', 'B' },
-    { 'I' },
+    { 'M', 'I' },
     { 'K' },
     { 'P' },
     { 'A' },
@@ -155,6 +155,17 @@ local TWO_COLUMN_TAGS = { F = true, A = true, P = true }
 -- of unequal width look better than cells of padded width.
 local STATS_TAG = 'S'
 local STATS_PER_ROW = 3
+
+-- Implicit lines, one M per line in roll order:
+-- "<rarity code>|<sign>|<label>|<value>|<inactive>". Every line is drawn in the
+-- one implicit colour whatever its rarity, and a negative value is red. A server
+-- that sends M also sends the same lines as I for clients from before it, which
+-- are then skipped.
+local IMPLICIT_TAG = 'M'
+-- Shown behind the line while Alt is held. Fixed lines ('f') are no roll and get none.
+local IMPLICIT_RARITY_TAGS = { c = '(C)', r = '(R)', v = '(L)', u = '(U)' }
+local IMPLICIT_NEGATIVE_COLOR = '#FF4A4A'
+local IMPLICIT_INACTIVE_COLOR = '#808080'
 -- Air on each side of a bar.
 local STAT_DIVIDER_GAP = 4
 
@@ -381,9 +392,13 @@ end
 -- style defaults to the body line. The weight passes its own so it can be a
 -- size smaller; the outline copies have to use the SAME style, or they would be
 -- drawn at a different size than the text they sit behind.
+-- The window the current draw goes into: the hover tooltip, or a docked
+-- preview (requestPreview). Set by drawTooltip for the length of one draw.
+local canvas = nil
+
 local function createOutlinedLabel(text, color, style, parent)
     style = style or 'ItemTooltipLine'
-    parent = parent or tooltipWindow
+    parent = parent or canvas
 
     local shadows = {}
     for _, offset in ipairs(OUTLINE_OFFSETS) do
@@ -407,9 +422,9 @@ end
 -- tooltip window it parents the two throwaway labels to already exists.
 local function getColumnGap()
     if not columnGap then
-        local spaced = g_ui.createWidget('ItemTooltipLine', tooltipWindow)
+        local spaced = g_ui.createWidget('ItemTooltipLine', canvas)
         spaced:setText('x x')
-        local tight = g_ui.createWidget('ItemTooltipLine', tooltipWindow)
+        local tight = g_ui.createWidget('ItemTooltipLine', canvas)
         tight:setText('xx')
         columnGap = math.max(0, spaced:getWidth() - tight:getWidth())
         spaced:destroy()
@@ -514,20 +529,26 @@ local function rowHeight(row)
     if row.cells then
         return row.cells[row.first].widget:getHeight()
     end
+    if row.parts then
+        return row.parts[1].widget:getHeight()
+    end
 
     return (row.entry or row.label).widget:getHeight()
 end
 
-function renderTooltip(payload, item)
-    if not ensureWidget() then
-        return
-    end
-
-    tooltipWindow:destroyChildren()
+-- Draws payload into target and sizes target to fit; false when there was
+-- nothing to draw. alt adds the Alt-only extras (ceilings, roll rarities), and
+-- liveSockets lets each socket icon be hovered for its gem.
+local function drawTooltip(target, payload, item, alt, liveSockets)
+    canvas = target
+    canvas:destroyChildren()
     hideGemPopup()
 
     local sections, rarityId, weight = parseSections(payload)
     local rarityColor = rarityColorOf(rarityId)
+    if sections[IMPLICIT_TAG] then
+        sections.I = nil
+    end
 
     -- Alt shows each roll's ceiling: the highest that attribute could roll at
     -- the item's current level, already in the line's own unit ("15", "4%").
@@ -537,11 +558,7 @@ function renderTooltip(payload, item)
     --
     -- splitPair takes the LAST ': ', so the suffix lands in the value column
     -- beside the number it qualifies rather than breaking the pair.
-    altActive = g_keyboard.isAltPressed()
-    -- Locked, the window has to take the mouse, or the item under it would
-    -- take the hover and the sockets could never be reached.
-    tooltipWindow:setPhantom(not altActive)
-    if altActive and sections.A and sections.Q then
+    if alt and sections.A and sections.Q then
         for i, text in ipairs(sections.A) do
             local max = sections.Q[i]
             if max and max ~= '-' then
@@ -553,7 +570,7 @@ function renderTooltip(payload, item)
     -- Base stats get the highest they could have rolled instead: one X per
     -- base-stat row in order ("-" = not rolled), which is the cells of the
     -- single S line on a weapon and the B lines on everything else.
-    if altActive and sections.X then
+    if alt and sections.X then
         local function withMax(text, i)
             local max = sections.X[i]
             if max and max ~= '-' then
@@ -612,8 +629,8 @@ function renderTooltip(payload, item)
                             local index = first + i - 1
                             local kind = fill:sub(index, index)
                             local socket = g_ui.createWidget(
-                                SOCKET_STYLES[kind] or SOCKET_STYLE_EMPTY, tooltipWindow)
-                            if altActive then
+                                SOCKET_STYLES[kind] or SOCKET_STYLE_EMPTY, canvas)
+                            if liveSockets then
                                 socket.gemText = sections.G and sections.G[index]
                                 socket:setPhantom(false)
                                 connect(socket, { onHoverChange = onSocketHover })
@@ -628,6 +645,31 @@ function renderTooltip(payload, item)
                             width = rowWidth,
                             topGap = first > 1 and SOCKET_ROW_GAP or 0,
                         }
+                    end
+                elseif tag == IMPLICIT_TAG then
+                    local code, sign, label, value, inactive =
+                        text:match('^(%a)|([%+%-])|([^|]*)|([^|]*)|(%d)$')
+                    if code then
+                        local color = SECTION_COLORS.I
+                        local parts = {}
+                        if value ~= '' then
+                            parts[1] = createOutlinedLabel(label .. ':', color)
+                            parts[2] = createOutlinedLabel(value, sign == '-' and IMPLICIT_NEGATIVE_COLOR or color)
+                        else
+                            parts[1] = createOutlinedLabel(label, color)
+                        end
+                        if alt and IMPLICIT_RARITY_TAGS[code] then
+                            parts[#parts + 1] = createOutlinedLabel(IMPLICIT_RARITY_TAGS[code], color)
+                        end
+                        if inactive == '1' then
+                            parts[#parts + 1] = createOutlinedLabel('(inactive)', IMPLICIT_INACTIVE_COLOR)
+                        end
+                        local width = (#parts - 1) * getColumnGap()
+                        for _, part in ipairs(parts) do
+                            width = width + part.widget:getWidth()
+                        end
+                        contentWidth = math.max(contentWidth, width)
+                        groupRows[#groupRows + 1] = { parts = parts, width = width }
                     end
                 elseif tag == STATS_TAG then
                     local cells = {}
@@ -717,7 +759,7 @@ function renderTooltip(payload, item)
             -- Only between groups, so no leading rule and none trailing.
             if #rows > 0 then
                 rows[#rows + 1] = {
-                    separator = g_ui.createWidget('ItemTooltipSeparator', tooltipWindow)
+                    separator = g_ui.createWidget('ItemTooltipSeparator', canvas)
                 }
                 contentHeight = contentHeight + SEPARATOR_BLOCK
             end
@@ -740,7 +782,7 @@ function renderTooltip(payload, item)
 
     local sprite = nil
     if item then
-        sprite = g_ui.createWidget('ItemTooltipSprite', tooltipWindow)
+        sprite = g_ui.createWidget('ItemTooltipSprite', canvas)
         -- A throwaway copy, not the live item: countOrSubType covers both
         -- stack size and subtype (fluid colour, rune charges), which
         -- setItemCount alone would get wrong for non-stackables.
@@ -811,6 +853,8 @@ function renderTooltip(payload, item)
                     rightEdge = PADDING + math.floor((contentWidth + row.width) / 2)
                 elseif row.cells then
                     rightEdge = PADDING + math.floor((contentWidth + row.statWidth) / 2)
+                elseif row.parts then
+                    rightEdge = PADDING + math.floor((contentWidth + row.width) / 2)
                 elseif row.label then
                     rightEdge = row.table.x + row.table.width
                 elseif row.flush then
@@ -832,8 +876,7 @@ function renderTooltip(payload, item)
 
     -- Header alone is still worth showing; nothing at all is not.
     if #rows == 0 and headerHeight == 0 then
-        hideTooltip()
-        return
+        return false
     end
 
     -- The floor keeps the sprite from being clipped on a tooltip with only a
@@ -844,7 +887,7 @@ function renderTooltip(payload, item)
         windowHeight = math.max(windowHeight, FRAME_INSET_Y * 2 + SPRITE_SIZE)
     end
 
-    tooltipWindow:setSize({ width = windowWidth, height = windowHeight })
+    canvas:setSize({ width = windowWidth, height = windowHeight })
 
     local y = FRAME_INSET_Y
     if weightEntry then
@@ -909,6 +952,13 @@ function renderTooltip(payload, item)
                 x = x + row.cells[i].widget:getWidth()
             end
             y = y + rowHeight(row)
+        elseif row.parts then
+            local x = PADDING + math.floor((contentWidth - row.width) / 2)
+            for _, part in ipairs(row.parts) do
+                placeOutlinedLabel(part, x, y)
+                x = x + part.widget:getWidth() + getColumnGap()
+            end
+            y = y + rowHeight(row)
         elseif row.label then
             -- Left edge of the block for the name, right edge for the value.
             -- The block, not the tooltip body: the body is as wide as its
@@ -931,6 +981,23 @@ function renderTooltip(payload, item)
         end
     end
 
+    return true
+end
+
+function renderTooltip(payload, item)
+    if not ensureWidget() then
+        return
+    end
+
+    altActive = g_keyboard.isAltPressed()
+    -- Locked, the window has to take the mouse, or the item under it would
+    -- take the hover and the sockets could never be reached.
+    tooltipWindow:setPhantom(not altActive)
+    if not drawTooltip(tooltipWindow, payload, item, altActive, altActive) then
+        hideTooltip()
+        return
+    end
+
     -- Kept so the Alt poll can redraw this same tooltip with the roll
     -- qualities on or off without asking the server again.
     shownPayload = payload
@@ -940,6 +1007,111 @@ function renderTooltip(payload, item)
     tooltipWindow:show()
     tooltipWindow:raise()
     moveTooltip()
+end
+
+-- Docked previews: a tooltip that stays put beside another window and shows one
+-- item until told otherwise (the crafting anvil's slot). Same renderer as the
+-- hover tooltip, so the two always look alike; Alt redraws it the same way, and
+-- its sockets can always be hovered since it never follows the cursor.
+-- [widget] = { item, reqId, payload, alt }. A strong table, cleared by
+-- clearPreview and at game end: a weak one keyed on widgets crashed the client.
+local previews = {}
+local previewPoll = nil
+
+function drawPreview(target)
+    local preview = previews[target]
+    if not preview or target:isDestroyed() then
+        previews[target] = nil
+        return
+    end
+
+    preview.alt = g_keyboard.isAltPressed()
+    if preview.payload and drawTooltip(target, preview.payload, preview.item, preview.alt, true) then
+        target:show()
+    else
+        target:destroyChildren()
+        target:hide()
+    end
+end
+
+local function startPreviewPoll()
+    if previewPoll then
+        return
+    end
+
+    previewPoll = cycleEvent(function()
+        local alt = g_keyboard.isAltPressed()
+        local any = false
+        for target, preview in pairs(previews) do
+            if target:isDestroyed() then
+                previews[target] = nil
+            else
+                any = true
+                if preview.payload and preview.alt ~= alt and target:isVisible() then
+                    drawPreview(target)
+                end
+            end
+        end
+        if not any then
+            removeEvent(previewPoll)
+            previewPoll = nil
+        end
+    end, ALT_POLL_MS)
+end
+
+function createPreviewWidget(parent)
+    if not ensureWidget() then
+        return nil
+    end
+
+    local widget = g_ui.createWidget('ItemTooltipWindow', parent or rootWidget)
+    widget:setId('itemTooltipPreview')
+    -- Takes the mouse, so its sockets can be hovered for their gems.
+    widget:setPhantom(false)
+    widget:hide()
+    return widget
+end
+
+-- Asks the server for item's tooltip and draws it into target when it lands.
+-- Call again whenever the item may have changed; nil clears the preview.
+function requestPreview(target, item)
+    if not target or target:isDestroyed() then
+        return
+    end
+
+    local pos = item and item:getPosition()
+    local source, a, b
+    if pos then
+        source, a, b = describeTarget(pos)
+    end
+    local protocolGame = g_game.getProtocolGame()
+    if not source or not protocolGame then
+        clearPreview(target)
+        return
+    end
+
+    nextRequestId = nextRequestId + 1
+    local preview = previews[target] or {}
+    preview.item = item
+    preview.reqId = nextRequestId
+    previews[target] = preview
+    pending[nextRequestId] = { preview = target }
+    protocolGame:sendExtendedOpcode(TOOLTIP_OPCODE,
+        string.format('REQ|%d|%s|%d|%d', nextRequestId, source, a, b))
+    startPreviewPoll()
+end
+
+function clearPreview(target)
+    if not target then
+        return
+    end
+
+    previews[target] = nil
+    if not target:isDestroyed() then
+        target:destroyChildren()
+        target:hide()
+    end
+    hideGemPopup()
 end
 
 local function onTooltipData(_protocol, opcode, buffer)
@@ -955,6 +1127,17 @@ local function onTooltipData(_protocol, opcode, buffer)
     local request = pending[tonumber(reqId)]
     pending[tonumber(reqId)] = nil
     if not request then
+        return
+    end
+
+    if request.preview then
+        local preview = previews[request.preview]
+        -- Only the newest request for that preview: an older reply describes
+        -- the item as it was before the roll that followed it.
+        if preview and preview.reqId == tonumber(reqId) then
+            preview.payload = payload ~= '' and payload or nil
+            drawPreview(request.preview)
+        end
         return
     end
 
@@ -1115,6 +1298,9 @@ local function onGameEnd()
     hideTooltip()
     pending = {}
     hoveredWidget = nil
+    previews = {}
+    removeEvent(previewPoll)
+    previewPoll = nil
 end
 
 function init()
@@ -1126,6 +1312,9 @@ function terminate()
     ProtocolGame.unregisterExtendedOpcode(TOOLTIP_OPCODE)
     disconnect(g_game, { onGameEnd = onGameEnd })
     stopAltPoll()
+    removeEvent(previewPoll)
+    previewPoll = nil
+    previews = {}
     shownPayload = nil
     shownItem = nil
 

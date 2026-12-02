@@ -14,6 +14,14 @@ local refineInputPos = nil
 -- notice that the index now holds something ELSE.
 local refineInputSig = nil
 
+-- The slotted item's tooltip, docked beside the window and redrawn after every
+-- roll (game_itemtooltip.requestPreview). Lives in rootWidget, not the window,
+-- because it sits outside the window's rect.
+local refinePreview = nil
+local PREVIEW_GAP = 2
+local PREVIEW_DELAY = 250
+local previewEvent = nil
+
 -- Declared up here rather than beside revalidateRefineInput: a local is only in
 -- scope for functions defined BELOW it, and onExtendedOpcode -- which sits
 -- earlier in this file -- has to fingerprint the item the server re-points to.
@@ -87,6 +95,9 @@ local function onItemsChanged()
     -- for and a stale item should never be on screen for even one frame.
     revalidateRefineInput()
     requestRefresh()
+    -- A crystal used on the slotted item straight from the bag changes it
+    -- without a refineInput message, so any item change re-asks, debounced.
+    schedulePreview()
   end
 end
 
@@ -186,6 +197,15 @@ function create()
   refineInput = craftPanel:getChildById("refineInput")
   refineInputHint = craftPanel:getChildById("refineInputHint")
 
+  local tooltips = modules.game_itemtooltip
+  refinePreview = tooltips and tooltips.createPreviewWidget(rootWidget)
+  if refinePreview then
+    -- The preview resizes itself on every draw, so both moving the window and
+    -- a redraw re-place it.
+    connect(window, {onGeometryChange = placePreview})
+    connect(refinePreview, {onGeometryChange = placePreview})
+  end
+
   craftAmount = craftPanel:getChildById("craftAmount")
   craftAmountLabel = craftPanel:getChildById("craftAmountLabel")
   craftAmount.onValueChange = function()
@@ -226,6 +246,18 @@ function destroy()
   stopRefreshTicker()
   removeEvent(refreshEvent)
   refreshEvent = nil
+  removeEvent(previewEvent)
+  previewEvent = nil
+
+  if refinePreview then
+    if modules.game_itemtooltip then
+      modules.game_itemtooltip.clearPreview(refinePreview)
+    end
+    if not refinePreview:isDestroyed() then
+      refinePreview:destroy()
+    end
+    refinePreview = nil
+  end
 
   if window then
     categories = nil
@@ -381,6 +413,9 @@ function onExtendedOpcode(protocol, code, buffer)
       setRefineItemInfo(data.upgrade, data.rarityName, data.rarity)
     end
     refreshRefineInput()
+    -- Sent after every drop, clear and roll, so this is where the preview
+    -- learns the item changed.
+    updatePreview()
   elseif action == "crafted" then
     onItemCrafted()
   end
@@ -507,6 +542,48 @@ function setRefineItemInfo(upgrade, rarityName, rarityId)
   end
 end
 
+function updatePreview()
+  local tooltips = modules.game_itemtooltip
+  if not refinePreview or not tooltips then
+    return
+  end
+
+  local item = refineInputPos and refineInput and refineInput:getItem() or nil
+  if item and window and window:isVisible() then
+    tooltips.requestPreview(refinePreview, item)
+  else
+    tooltips.clearPreview(refinePreview)
+  end
+end
+
+function schedulePreview()
+  if previewEvent or not refineInputPos then
+    return
+  end
+  previewEvent = scheduleEvent(function()
+    previewEvent = nil
+    updatePreview()
+  end, PREVIEW_DELAY)
+end
+
+-- Right of the window, top level with the crafting panel; left of it when the
+-- screen has no room on the right.
+function placePreview()
+  if not refinePreview or refinePreview:isDestroyed() or not window then
+    return
+  end
+
+  local rect = window:getRect()
+  local size = refinePreview:getSize()
+  local x = rect.x + rect.width + PREVIEW_GAP
+  if x + size.width > g_window.getWidth() then
+    x = rect.x - size.width - PREVIEW_GAP
+  end
+  local y = craftPanel and craftPanel:getY() or rect.y
+  y = math.min(y, g_window.getHeight() - size.height)
+  refinePreview:setPosition({x = math.max(0, x), y = math.max(0, y)})
+end
+
 function refreshRefineInput()
   if not refineInput then
     return
@@ -598,6 +675,7 @@ function setRefineInput(thing)
     refineInputPos = nil
     refineInputSig = nil
     refreshRefineInput()
+    updatePreview()
     protocolGame:sendExtendedOpcode(CODE, json.encode({
       action = "setInput",
       data = {category = selectedCategory}
@@ -838,6 +916,7 @@ function show()
   -- from login.
   requestRefresh()
   startRefreshTicker()
+  updatePreview()
 end
 
 function hide()
@@ -846,6 +925,7 @@ function hide()
   end
   window:hide()
   stopRefreshTicker()
+  updatePreview()
 end
 
 function comma_value(amount)
