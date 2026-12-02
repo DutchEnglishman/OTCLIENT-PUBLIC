@@ -258,7 +258,8 @@ PROFESSIONS_OPCODE = 88
 local PROFESSION_ROWS = {
     alchemy = 'alchemySkill',
     farming = 'farmingSkill',
-    cooking = 'cookingSkill'
+    cooking = 'cookingSkill',
+    crafting = 'craftingSkill'
 }
 
 local function onProfessions(protocol, opcode, buffer)

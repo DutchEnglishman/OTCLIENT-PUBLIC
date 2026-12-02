@@ -298,7 +298,7 @@ MiniWindow
         image-size: 9 9
       SkillPercentPanel
 
-    // Alchemy, farming and cooking are server-side skills with no protocol field;
+    // Alchemy, farming, cooking and crafting are server-side skills with no protocol field;
     // their rows are filled by PROFESSIONS_OPCODE in skills.lua.
     SkillButton
       id: alchemySkill
@@ -327,6 +327,16 @@ MiniWindow
       SkillValueLabel
       ImageSkill
         image-source: /images/icons/icon_cooking
+        image-size: 9 9
+      SkillPercentPanel
+
+    SkillButton
+      id: craftingSkill
+      SkillNameLabel
+        !text: tr('Crafting')
+      SkillValueLabel
+      ImageSkill
+        image-source: /images/icons/icon_club
         image-size: 9 9
       SkillPercentPanel
       margin-bottom: 5
