@@ -1,7 +1,7 @@
 MainWindow
   id: shrineWindow
   text: Shrine
-  size: 260 256
+  size: 280 256
   @onEscape: modules.game_shrine.close()
 
   Label
@@ -23,6 +23,36 @@ MainWindow
     text-wrap: true
     text-align: center
     text: The shrine's rarity is known. What it gives is not.
+
+  Label
+    id: requirement
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    text-align: center
+    color: #c0c0c0
+
+  Label
+    id: afflictionsTitle
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    text-align: center
+    color: #e05050
+    text: Afflictions of its challenge
+
+  Label
+    id: afflictions
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    height: 14
+    text-wrap: true
+    text-align: center
+    color: #d0a0a0
 
   Button
     id: collectButton

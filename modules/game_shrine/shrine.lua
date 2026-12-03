@@ -43,6 +43,22 @@ local function show(message)
   local name = window:getChildById('tierName')
   name:setText(message.name)
   name:setColor(message.color or '#ffffff')
+  window:getChildById('requirement'):setText(message.minLevel and ('Level ' .. message.minLevel .. ' required') or '')
+  local lines = {}
+  for _, affliction in ipairs(message.afflictions or {}) do
+    if affliction.special then
+      table.insert(lines, affliction.name .. ': ' .. affliction.text)
+    else
+      table.insert(lines, affliction.name .. ' ' .. affliction.text)
+    end
+  end
+  if #lines == 0 then
+    table.insert(lines, 'None')
+  end
+  local afflictions = window:getChildById('afflictions')
+  afflictions:setText(table.concat(lines, '\n'))
+  afflictions:setHeight(14 * #lines + 4)
+  window:setHeight(256 + 14 * #lines + 36)
   local reasons = {}
   table.insert(reasons, setButton(window:getChildById('collectButton'), message.collect, 'Collect'))
   table.insert(reasons, setButton(window:getChildById('challengeButton'), message.challenge, 'Challenge'))
