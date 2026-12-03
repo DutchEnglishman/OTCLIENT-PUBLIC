@@ -1,0 +1,10 @@
+Module
+  name: game_corruptionshrine
+  description: The Shrine of Corruption's window (OTSERV extended opcode 110)
+  author: OTSERV
+  website: None
+  sandboxed: true
+  autoload: true
+  scripts: [ corruptionshrine ]
+  @onLoad: init()
+  @onUnload: terminate()

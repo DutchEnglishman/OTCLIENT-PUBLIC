@@ -24,6 +24,36 @@ local rarityClips = {
     [4] = "128 0 32 32", -- legendary -> yellow
 }
 
+-- The top bit of the rarity byte marks a corrupted item (OTSERV
+-- networkmessage.cpp, getItemRarity); the rarity id is the rest.
+local CORRUPTED_FLAG = 128
+local CORRUPTION_SHADER = 'Item - Corruption Halo'
+
+function ItemsDatabase.rarityOf(item)
+    local rarity = item and type(item) ~= "number" and item.getRarity and item:getRarity() or 0
+    return rarity % CORRUPTED_FLAG
+end
+
+function ItemsDatabase.isCorrupted(item)
+    return item ~= nil and type(item) ~= "number" and item.getRarity ~= nil and item:getRarity() >= CORRUPTED_FLAG
+end
+
+-- The red halo of a corrupted item (game_shaders, corruption_halo.frag), on
+-- the item widget showing it. A UIItem keeps its shader across item changes,
+-- so every caller that shows a new item calls this again; a widget it never
+-- lit is left alone, so a shader set elsewhere survives.
+function ItemsDatabase.setCorruptionGlow(widget, item)
+    if not widget or not widget.getItem or not widget.setShader then
+        return
+    end
+    local want = ItemsDatabase.isCorrupted(item) and CORRUPTION_SHADER or nil
+    if want == widget.corruptionGlow then
+        return
+    end
+    widget:setShader(want or '')
+    widget.corruptionGlow = want
+end
+
 local function getColorForValue(value)
     if value >= 1000000 then
         return "yellow"
@@ -68,7 +98,7 @@ function ItemsDatabase.getClipAndImagePath(item)
         -- three hardcoded coin prices -- which framed platinum and crystal
         -- coins regardless of any real rarity. An item with rarity 0 (or a
         -- bare ThingType, which has no instance data) gets no frame.
-        local rarity = item.getRarity and item:getRarity() or 0
+        local rarity = ItemsDatabase.rarityOf(item)
         clip = rarityClips[rarity]
 
         if clip then
@@ -154,6 +184,7 @@ function ItemsDatabase.setInventoryFrame(widget, item)
     if not widget then
         return
     end
+    ItemsDatabase.setCorruptionGlow(widget, item)
     if colorFrames() then
         applyColorFrame(widget, item, '', true)
         return
@@ -169,6 +200,7 @@ function ItemsDatabase.setInventoryFrame(widget, item)
 end
 
 function ItemsDatabase.setRarityItem(widget, item, style)
+    ItemsDatabase.setCorruptionGlow(widget, item)
     if not g_game.getFeature(GameColorizedLootValue) or not widget then
         return
     end

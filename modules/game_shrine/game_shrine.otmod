@@ -1,0 +1,10 @@
+Module
+  name: game_shrine
+  description: A world shrine's Collect/Challenge window (OTSERV extended opcode 111)
+  author: OTSERV
+  website: None
+  sandboxed: true
+  autoload: true
+  scripts: [ shrine ]
+  @onLoad: init()
+  @onUnload: terminate()

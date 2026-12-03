@@ -511,6 +511,11 @@ local ITEM_SHADERS = { {
 }, {
     name = 'Item - Rarity Shine Legendary',
     frag = 'shaders/fragment/rarity_shine_legendary.frag'
+}, {
+    -- A corrupted item in a slot (gamelib ItemsDatabase.setCorruptionGlow).
+    name = 'Item - Corruption Halo',
+    useFramebuffer = true,
+    frag = 'shaders/fragment/corruption_halo.frag'
 } }
 
 -- Text shaders for improved readability and visual effects

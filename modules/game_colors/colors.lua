@@ -826,7 +826,7 @@ itemKey = function(item, full)
     if not item or not item.getId then
         return nil
     end
-    local rarity = item.getRarity and item:getRarity() or 0
+    local rarity = ItemsDatabase.rarityOf(item)
     rarity = RARITY_KEYS[rarity] and rarity or nil
     if not full then
         return rarity and RARITY_KEYS[rarity] or nil

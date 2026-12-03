@@ -1,0 +1,74 @@
+MainWindow
+  id: corruptionShrineWindow
+  text: Shrine of Corruption
+  size: 280 300
+  @onEscape: modules.game_corruptionshrine.close()
+
+  Item
+    id: slot
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 6
+    virtual: false
+    &noDragOut: true
+
+  Label
+    id: itemName
+    anchors.top: slot.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    text-align: center
+    text: Drag an item here
+
+  Label
+    id: warning
+    anchors.top: itemName.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 60
+    text-wrap: true
+    text-align: center
+    color: #d05050
+
+  Button
+    id: corruptButton
+    anchors.top: warning.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 6
+    width: 200
+    text: Corrupt (free)
+    @onClick: modules.game_corruptionshrine.confirmCorrupt()
+
+  Button
+    id: buyButton
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 6
+    width: 200
+    text: Create Orb of Corruption
+    @onClick: modules.game_corruptionshrine.buyOrb()
+
+  Item
+    id: orb
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 8
+    virtual: false
+
+  Label
+    id: orbHint
+    anchors.top: orb.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 3
+    text-align: center
+
+  Button
+    id: closeButton
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    width: 60
+    text: Close
+    @onClick: modules.game_corruptionshrine.close()

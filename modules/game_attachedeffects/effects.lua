@@ -1051,3 +1051,14 @@ for id, name in pairs({
         drawOrder = 4
     })
 end
+
+-- 1300-1307: the border of a shrine eruption's area (OTSERV data/shrines/shrine_eruption.lua), held
+-- on each border tile over opcode 73 while the eruption runs: a molten line on the tile's outer
+-- side, N E S W and the four corners. Drawn under creatures, like the tether beam.
+for offset, side in ipairs({ 'n', 'e', 's', 'w', 'nw', 'ne', 'se', 'sw' }) do
+    AttachedEffectManager.register(1299 + offset, 'Shrine outline ' .. side,
+        '/images/game/effects/shrine_outline/' .. side, ThingExternalTexture, {
+            offset = { 0, 0, false }
+        })
+end
+

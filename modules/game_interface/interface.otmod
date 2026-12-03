@@ -55,6 +55,8 @@ Module
     - game_cyclopedia
     - game_dungeons
     - game_crafting
+    - game_corruptionshrine
+    - game_shrine
     - game_alchemy
     - game_cooking
     - game_fishing
