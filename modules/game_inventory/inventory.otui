@@ -354,7 +354,8 @@ PhantomMiniWindow
       size: 108 13
       padding: 2
 
-      image-source: /images/ui/containerslot
+      // TSR (Dec 2026): frame only, see-through inside; the status icons stay.
+      image-source: /images/ui/containerslot_frame
       image-border: 3
       // Tracks the slot grid rather than the corner button, so it stays the
       // same width as the slots above it now that they're centred.
@@ -448,7 +449,8 @@ PhantomMiniWindow
 
     UIWidget
       id: taskPointsPanel
-      image-source: /images/inventory/containerslot
+      // TSR (Dec 2026): frame only, see-through inside, like the slots.
+      image-source: /images/inventory/containerslot_frame
       image-border: 3
       phantom: false
       !tooltip: tr('Task points')
@@ -476,12 +478,16 @@ PhantomMiniWindow
         margin-top: 6
         margin-right: 2
 
+      // TSR (Dec 2026): white-grey with a black outline, so it reads on any
+      // floor now that the box is see-through. Was font: cipsoftFont.
       Label
         id: taskPoints
         !text: tr('TP')
         !tooltip: tr('Task points')
         text-align: center
-        font: cipsoftFont
+        ttf-font: verdana-bold
+        ttf-font-size: 8
+        ttf-stroke: 1 #000000
         anchors.left: parent.left
         anchors.right: taskPointsIcon.left
         anchors.top: parent.top
@@ -490,7 +496,8 @@ PhantomMiniWindow
 
     UIWidget
       id: capacityPanel
-      image-source: /images/inventory/containerslot
+      // TSR (Dec 2026): frame only, see-through inside; text outlined below.
+      image-source: /images/inventory/containerslot_frame
       image-border: 3
       phantom: false
       anchors.left: backpack.left
@@ -502,16 +509,20 @@ PhantomMiniWindow
       Label
         !text: tr('Cap')
         text.align: center
-        font: cipsoftFont
+        ttf-font: verdana-bold
+        ttf-font-size: 8
+        ttf-stroke: 1 #000000
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         color: $textColor
-        margin-top: 1
+        margin-top: 0
 
       Label
         id: capacity
         !text: '10000'
-        font: cipsoftFont
+        ttf-font: verdana-bold
+        ttf-font-size: 8
+        ttf-stroke: 1 #000000
         text-align: center
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom

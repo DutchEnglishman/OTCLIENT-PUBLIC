@@ -616,14 +616,42 @@ TopStatsBarDefaultOnTop < UIWidget
     anchors.bottom: parent.bottom
 
 
-TopStatsBarCompactOnTop < UIWidget
-  StatsBarTopWithShrink
-    anchors.fill: parent
+// TSR (Dec 2026): the Compact top bar is see-through. No strip behind the bars
+// and no box behind the status icons -- the map shows between and around them.
+// Each bar has a 2px black outline and the part you have lost is see-through
+// too (StatsBarUpClear). Clicks in the empty space go through to the map; see
+// constructStatsBar in game_interface/widgets/statsbar.lua.
+StatsBarUpClear < UIStatsBar
+  border-width: 2
+  border-color: #000000
+  statsbar-inset: 2
 
+  UIWidget
+    id: bar
+    width: 1
+    anchors.left: parent.left
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    margin: 2
+    image-repeated: true
+
+  StatsHorizontalBarGrade
+    id: horizontalGrade
+    anchors.fill: parent
+    visible: false
+
+  Label
+    id: text
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.horizontalCenter: parent.horizontalCenter
+    text-align: center
+    font: verdana-11px-rounded
+    visible: false
+    !text: '9999999999/9999999999'
+
+TopStatsBarCompactOnTop < UIWidget
   Panel
     id: icons
-    image-border: 3
-    image-source: /images/ui/containerslot
     anchors.top: parent.top
     anchors.horizontalCenter: parent.horizontalCenter
     margin-top: 5
@@ -636,7 +664,7 @@ TopStatsBarCompactOnTop < UIWidget
     anchors.left: icons.right
     anchors.bottom: skills.top
 
-  StatsBarUp
+  StatsBarUpClear
     id: health
     anchors.top: icons.top
     anchors.left: parent.left
@@ -649,7 +677,7 @@ TopStatsBarCompactOnTop < UIWidget
     margin-right: 7
     height: 14
 
-  StatsBarUp
+  StatsBarUpClear
     id: mana
     anchors.top: icons.top
     anchors.right: parent.right
@@ -663,7 +691,7 @@ TopStatsBarCompactOnTop < UIWidget
     margin-left: 7
     height: 14
 
-  StatsBarUp
+  StatsBarUpClear
     id: manashield
     anchors.top: icons.bottom
     anchors.right: parent.right

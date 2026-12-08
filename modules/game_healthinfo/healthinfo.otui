@@ -39,9 +39,9 @@ PhantomMiniWindow
       anchors.left: icon.right
       anchors.right: text.left
       anchors.verticalCenter: parent.verticalCenter
-      image-source: /images/healthmana/hitpoints_manapoints_bar_border
-      image-border-left: 6
-      image-border-right: 6
+      // TSR (Dec 2026): no picture here any more (was hitpoints_manapoints_bar_border),
+      // so the HP or mana you have lost is see-through. This widget still sets the
+      // bar's full width; the black outline is drawn by "outline" below.
       margin-left: 4
       margin-right: 10
       height: 11
@@ -55,6 +55,16 @@ PhantomMiniWindow
       anchors.verticalCenter: total.verticalCenter
       height: 11
       width: 47
+
+    // TSR (Dec 2026): black rounded outline over the full bar length, drawn on
+    // top of the red/blue fill so the edge is black also when the bar is full.
+    UIWidget
+      id: outline
+      anchors.fill: total
+      image-source: /images/healthmana/hitpoints_bar_outline
+      image-border-left: 5
+      image-border-right: 7
+      phantom: true
 
   UIWidget
     id: mana
@@ -89,9 +99,9 @@ PhantomMiniWindow
       anchors.left: icon.right
       anchors.right: text.left
       anchors.verticalCenter: parent.verticalCenter
-      image-source: /images/healthmana/hitpoints_manapoints_bar_border
-      image-border-left: 6
-      image-border-right: 6
+      // TSR (Dec 2026): no picture here any more (was hitpoints_manapoints_bar_border),
+      // so the HP or mana you have lost is see-through. This widget still sets the
+      // bar's full width; the black outline is drawn by "outline" below.
       margin-left: 4
       margin-right: 10
       height: 11
@@ -105,3 +115,13 @@ PhantomMiniWindow
       anchors.verticalCenter: total.verticalCenter
       height: 11
       width: 47
+
+    // TSR (Dec 2026): black rounded outline over the full bar length, drawn on
+    // top of the red/blue fill so the edge is black also when the bar is full.
+    UIWidget
+      id: outline
+      anchors.fill: total
+      image-source: /images/healthmana/mana_bar_outline
+      image-border-left: 5
+      image-border-right: 7
+      phantom: true

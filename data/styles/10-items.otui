@@ -38,13 +38,16 @@ Item < UIItem
     focusable: false
     visible: false
 
+// TSR (Dec 2026): only the slot's frame is drawn; the inside is see-through,
+// so the item (or the empty-slot picture) stands on the map. The _frame
+// pictures are containerslot / containerslot_goldenborder with the inside cut out.
 MainInventoryItem < UIWidget
-  image-source: /images/inventory/containerslot
+  image-source: /images/inventory/containerslot_frame
   image-border: 3
   phantom: false
   size: 34 34
   $on:
-    image-source: /images/inventory/containerslot_goldenborder
+    image-source: /images/inventory/containerslot_goldenborder_frame
 
   // Its own copy rather than the one on Item: an equipment slot is a plain
   // UIWidget, not a UIItem, so it does not inherit that style's children.

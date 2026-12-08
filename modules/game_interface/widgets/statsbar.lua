@@ -488,6 +488,9 @@ function StatsBar.onVocationChange(localPlayer, vocation, oldVocation)
     end
 end
 
+-- Declared here so constructStatsBar can hand it to the bars; defined further down.
+local onStatsMousePress
+
 function constructStatsBar(dimension, placement)
     local dimensionString = dimension:gsub("^%u", string.lower)
     StatsBar.updateCurrentStats(dimensionString, placement)
@@ -500,6 +503,21 @@ function constructStatsBar(dimension, placement)
         statsBar[dimensionOnPlacement]:setHeight(statsBarsDimensions[dimension].height)
         statsBar[dimensionOnPlacement]:show()
         statsBar[dimensionOnPlacement]:setPhantom(false)
+
+        -- TSR (Dec 2026): the Compact top bar is see-through (30-statsbar.otui),
+        -- so a click in its empty space goes to the map under it. Only the bars
+        -- and the status icons still catch the mouse; right-click on a bar opens
+        -- the bar style menu as before. Every other style keeps the whole strip.
+        local clear = dimensionOnPlacement == 'compactOnTop'
+        statsBar:setPhantom(clear)
+        statsBar[dimensionOnPlacement]:setPhantom(clear)
+        statsBar.onMousePress = (not clear) and onStatsMousePress or nil
+        for _, id in ipairs({'health', 'mana', 'manashield', 'icons'}) do
+            local part = statsBar[dimensionOnPlacement]:getChildById(id)
+            if part then
+                part.onMousePress = clear and onStatsMousePress or nil
+            end
+        end
         statsBar[dimensionOnPlacement].health = statsBar[dimensionOnPlacement]:getChildById('health')
         statsBar[dimensionOnPlacement].mana = statsBar[dimensionOnPlacement]:getChildById('mana')
         statsBar[dimensionOnPlacement].manashield = statsBar[dimensionOnPlacement]:getChildById('manashield')
@@ -607,7 +625,7 @@ function getStatsBarMenuOptions(current)
     return optionsMenu
 end
 
-local function onStatsMousePress(tab, mousePos, mouseButton)
+function onStatsMousePress(tab, mousePos, mouseButton)
     if mouseButton == MouseRightButton then
         openDropMenu(mousePos)
         return true

@@ -102,6 +102,11 @@ function UIStatsBar:onStyleApply(styleName, styleNode)
             self.statsGrade = value
         elseif name == 'statsbar-gradecolor' then
             self.statsGradeColor = value
+        elseif name == 'statsbar-inset' then
+            -- How far the bar sits inside the widget on each side. 1 for the
+            -- usual 1px frame; TSR's see-through top bars (StatsBarUpClear) use
+            -- 2 for their 2px black outline, so a full bar ends inside it.
+            self.statsInset = tonumber(value)
         end
     end
 end
@@ -116,10 +121,11 @@ function UIStatsBar:setValue(value, total)
     self.currentTotal = total
 
     -- Bar dimension
+    local inset = self.statsInset or 1
     if self.statsOrientation == 'horizontal' then
-        self.bar:setWidth(((self:getWidth() - 2) * value) / total)
+        self.bar:setWidth(((self:getWidth() - 2 * inset) * value) / total)
     elseif self.statsOrientation == 'vertical' then
-        self.bar:setHeight(((self:getHeight() - 2) * value) / total)
+        self.bar:setHeight(((self:getHeight() - 2 * inset) * value) / total)
     else
         return
     end

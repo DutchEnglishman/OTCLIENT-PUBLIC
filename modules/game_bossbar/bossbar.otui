@@ -49,13 +49,15 @@ BossBar < UIWidget
     anchors.horizontalCenter: parent.horizontalCenter
     margin-top: 24
     size: 312 18
-    background-color: #000000
+    // TSR (Dec 2026): the HP the boss has lost is see-through. Was a filled
+    // black box with a dark red inside; now only the outlines stay.
+    border-width: 1
+    border-color: #000000
 
     BossBarPart
       id: frame
       anchors.fill: parent
       margin: 1
-      background-color: #140808
       border-width: 1
       border-color: #c9a24a
 

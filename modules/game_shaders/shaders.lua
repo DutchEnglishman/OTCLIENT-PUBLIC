@@ -733,6 +733,12 @@ function ShaderController:onGameStart()
     -- end of the last game; any ramp still running has to go with it.
     resetAtmosphere()
     attachShaders()
+    -- TSR (Dec 2026): attachShaders has just put the local player back on 'Default'. A shader
+    -- worn through game_cosmetics (extended opcode 94) can already be on the player by now, and
+    -- was lost until the player next appeared (stairs, teleport). Put the worn cosmetics back.
+    if modules.game_cosmetics and modules.game_cosmetics.refresh then
+        modules.game_cosmetics.refresh()
+    end
 
     scheduleEvent(function()
         ShaderController:updateVisibleMonsterShaders()

@@ -406,7 +406,17 @@ end
 inventoryController = Controller:new()
 inventoryController:setUI('inventory', modules.game_interface.getMainRightPanel())
 
+-- TSR (Dec 2026): no window background behind the equipment: only the slot
+-- frames, the items, the boxes and the buttons are drawn, the rest is
+-- see-through. Only hidden, so the window still catches clicks and drags.
+local function hideWindowBackground(window)
+    for _, background in ipairs(window:recursiveGetChildrenByStyleName('PhantomMiniWindowBackground')) do
+        background:hide()
+    end
+end
+
 function inventoryController:onInit()
+    hideWindowBackground(inventoryController.ui)
     refreshInventory_panel()
     local ui = getInventoryUi()
 

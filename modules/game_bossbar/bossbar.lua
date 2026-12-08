@@ -73,6 +73,19 @@ local function setHealth(data)
   text:setText(string.format('%s / %s (%d%%)', formatNumber(hp), formatNumber(max), percent))
 end
 
+-- TSR (Dec 2026): with the side panels over the map (the usual view) the top
+-- health/mana bar lies over the top of the map too and covered the boss's
+-- name. The bar now starts below it, whatever its height.
+local BAR_MARGIN_TOP = 6
+local function placeBelowTopBar(mapPanel)
+  local topBar = modules.game_interface.getGameTopStatsBar and modules.game_interface.getGameTopStatsBar()
+  local cover = 0
+  if topBar and topBar:isVisible() and topBar:getHeight() > 0 then
+    cover = math.max(0, topBar:getY() + topBar:getHeight() - mapPanel:getY())
+  end
+  bar:setMarginTop(BAR_MARGIN_TOP + cover)
+end
+
 local function show(data)
   local mapPanel = modules.game_interface.getMapPanel()
   if not mapPanel then
@@ -81,6 +94,7 @@ local function show(data)
   if not bar then
     bar = g_ui.createWidget('BossBar', mapPanel)
   end
+  placeBelowTopBar(mapPanel)
   bar:raise()
   bar:getChildById('name'):setText(data.name or '')
   setHealth(data)

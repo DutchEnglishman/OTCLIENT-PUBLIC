@@ -10,14 +10,29 @@ local function healthManaEvent()
         (healthManaController.ui.health.total:getWidth() * player:getHealth()) / player:getMaxHealth())))
 
     healthManaController.ui.mana.text:setText(player:getMana())
-    healthManaController.ui.mana.current:setWidth(math.max(12, math.ceil(
-        (healthManaController.ui.mana.total:getWidth() * player:getMana()) / player:getMaxMana())))
+    local maxMana = player:getMaxMana()
+    local manaWidth = 0
+    if maxMana > 0 then
+        manaWidth = math.ceil((healthManaController.ui.mana.total:getWidth() * player:getMana()) / maxMana)
+    end
+    healthManaController.ui.mana.current:setWidth(math.max(12, manaWidth))
 end
 
 healthManaController = Controller:new()
 healthManaController:setUI('healthinfo', modules.game_interface.getMainRightPanel())
 
+-- TSR (Dec 2026): no window background behind the health and mana bars, so
+-- they stand on the map (or the side panel) by themselves. Only hidden: the
+-- side panel opacity option still finds it, and the window is still a window
+-- (it catches clicks and can be dragged as before).
+local function hideWindowBackground(window)
+    for _, background in ipairs(window:recursiveGetChildrenByStyleName('PhantomMiniWindowBackground')) do
+        background:hide()
+    end
+end
+
 function healthManaController:onInit()
+    hideWindowBackground(healthManaController.ui)
 end
 
 function healthManaController:onTerminate()
