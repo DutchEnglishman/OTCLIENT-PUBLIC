@@ -19,8 +19,8 @@ MainWindow
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 6
-    height: 30
     text-wrap: true
+    text-vertical-auto-resize: true
     text-align: center
     text: The shrine's rarity is known. What it gives is not.
 
@@ -49,8 +49,8 @@ MainWindow
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 2
-    height: 14
     text-wrap: true
+    text-vertical-auto-resize: true
     text-align: center
     color: #d0a0a0
 
@@ -78,8 +78,8 @@ MainWindow
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 8
-    height: 46
     text-wrap: true
+    text-vertical-auto-resize: true
     text-align: center
     color: #b0a080
 

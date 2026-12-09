@@ -5,7 +5,9 @@ local MINIMUM_WIDTH_OLD = 245
 local MAXIMUM_WIDTH = 600
 local MINIMUM_CHOICES = 4
 local MAXIMUM_CHOICES = 10
-local BASE_HEIGHT = 40
+-- 52, not 40: the message starts at padding-top 36 + 5 = 41, below the carved title band
+-- (rows 12-36 of window_carved), where its -7 used to put it inside the band.
+local BASE_HEIGHT = 52
 local MAX_CHOICE_TEXT = 28
 
 -- 8.60 has no packet that closes a modal dialog, so the server sends the id of
@@ -201,6 +203,8 @@ function onModalDialog(id, title, message, buttons, enterButton, escapeButton, c
 
         if button then
             button.onClick = createButtonHandler(id, buttonId, choiceList)
+            -- Verdana 11 (.modal-button) outgrows the 43px Button for labels like "Cancel".
+            button:setWidth(math.max(button:getWidth(), button:getTextSize().width + 16))
             buttonsWidth = buttonsWidth + button:getWidth() + button:getMarginLeft() + button:getMarginRight()
         end
     end

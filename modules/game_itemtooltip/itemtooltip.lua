@@ -32,6 +32,10 @@ local SECTION_COLORS = {
     A = '#2266FF', -- attributes
     D = '#C8C8C8', -- an ingredient's description (alchemy, cooking)
 }
+-- A row a corruption changed (the server's Z lines), whatever section it is in.
+local CORRUPTED_COLOR = '#8B0000'
+-- What a sentence attribute does, under its name while Alt is held.
+local ATTRIBUTE_DETAIL_COLOR = '#8FB4FF'
 
 -- Rarity id -> colour, matching the upgrade system's COMMON..LEGENDARY. Only
 -- used without the Colors page (modules/game_colors): with it, the player's
@@ -550,6 +554,29 @@ local function drawTooltip(target, payload, item, alt, liveSockets)
         sections.I = nil
     end
 
+    -- Rows a corruption changed: one Z = "<tag>:<i>:<what it did>" per row,
+    -- the index counting that tag's rows (for S, the cells of its line). The
+    -- text goes under the row while Alt is held; it is empty for a row that is
+    -- the corruption's own sentence.
+    local corrupted = {}
+    for _, spec in ipairs(sections.Z or {}) do
+        local tag, n, detail = spec:match('^(%a):(%d+):(.*)$')
+        if tag then
+            corrupted[tag] = corrupted[tag] or {}
+            corrupted[tag][tonumber(n)] = detail
+        end
+    end
+    local function isCorrupted(tag, index)
+        return corrupted[tag] ~= nil and corrupted[tag][index] ~= nil
+    end
+    local function corruptionDetail(tag, index)
+        local detail = alt and corrupted[tag] and corrupted[tag][index]
+        if detail and detail ~= '' then
+            return 'Corrupted: ' .. detail
+        end
+        return nil
+    end
+
     -- Alt shows each roll's ceiling: the highest that attribute could roll at
     -- the item's current level, already in the line's own unit ("15", "4%").
     -- The server sends one Q per A line in the same order ("-" = no band), so
@@ -558,11 +585,19 @@ local function drawTooltip(target, payload, item, alt, liveSockets)
     --
     -- splitPair takes the LAST ': ', so the suffix lands in the value column
     -- beside the number it qualifies rather than breaking the pair.
+    -- An attribute that reads as a sentence arrives as its bare name, with the
+    -- sentence in E (one per A, same order, "-" = none); the ceiling then
+    -- belongs behind the sentence, not behind the name.
+    local details = sections.E or {}
     if alt and sections.A and sections.Q then
         for i, text in ipairs(sections.A) do
             local max = sections.Q[i]
             if max and max ~= '-' then
-                sections.A[i] = text .. ' (' .. max .. ')'
+                if details[i] and details[i] ~= '-' then
+                    details[i] = details[i] .. ' (' .. max .. ')'
+                else
+                    sections.A[i] = text .. ' (' .. max .. ')'
+                end
             end
         end
     end
@@ -612,7 +647,7 @@ local function drawTooltip(target, payload, item, alt, liveSockets)
         -- them, so the placing pass reads the block its own row belongs to.
         local groupTable = { labelWidth = 0, valueWidth = 0, width = 0 }
         for _, tag in ipairs(group) do
-            for _, text in ipairs(sections[tag] or {}) do
+            for index, text in ipairs(sections[tag] or {}) do
                 if tag == SOCKET_TAG then
                     -- Icons, not a line of text: the section carries a count
                     -- and each socket becomes a widget, laid out five to a row.
@@ -650,11 +685,12 @@ local function drawTooltip(target, payload, item, alt, liveSockets)
                     local code, sign, label, value, inactive =
                         text:match('^(%a)|([%+%-])|([^|]*)|([^|]*)|(%d)$')
                     if code then
-                        local color = SECTION_COLORS.I
+                        local rowCorrupted = isCorrupted(IMPLICIT_TAG, index)
+                        local color = rowCorrupted and CORRUPTED_COLOR or SECTION_COLORS.I
                         local parts = {}
                         if value ~= '' then
                             parts[1] = createOutlinedLabel(label .. ':', color)
-                            parts[2] = createOutlinedLabel(value, sign == '-' and IMPLICIT_NEGATIVE_COLOR or color)
+                            parts[2] = createOutlinedLabel(value, (sign == '-' and not rowCorrupted) and IMPLICIT_NEGATIVE_COLOR or color)
                         else
                             parts[1] = createOutlinedLabel(label, color)
                         end
@@ -693,7 +729,8 @@ local function drawTooltip(target, payload, item, alt, liveSockets)
                         local row = { cells = {}, dividers = {}, first = 1, last = inRow }
                         local width = 0
                         for i = 1, inRow do
-                            local entry = createOutlinedLabel(cells[first + i - 1], SECTION_COLORS[STATS_TAG])
+                            local entry = createOutlinedLabel(cells[first + i - 1],
+                                isCorrupted(STATS_TAG, first + i - 1) and CORRUPTED_COLOR or SECTION_COLORS[STATS_TAG])
                             row.cells[i] = entry
                             width = width + entry.widget:getWidth()
                             -- Bars only BETWEEN two cells of this row.
@@ -707,11 +744,30 @@ local function drawTooltip(target, payload, item, alt, liveSockets)
                         row.statWidth = width
                         contentWidth = math.max(contentWidth, width)
                         groupRows[#groupRows + 1] = row
+
+                        -- One line under the row naming each cell the
+                        -- corruption moved: "Corrupted: Atk +2, Def -1".
+                        local moved = {}
+                        for i = 1, inRow do
+                            local detail = alt and corrupted[STATS_TAG] and corrupted[STATS_TAG][first + i - 1]
+                            if detail and detail ~= '' then
+                                local name = cells[first + i - 1]:match('^([^:%d%+%-]+)') or ''
+                                moved[#moved + 1] = (name:match('^%s*(.-)%s*$') .. ' ' .. detail):match('^%s*(.-)$')
+                            end
+                        end
+                        if #moved > 0 then
+                            local entry = createOutlinedLabel('Corrupted: ' .. table.concat(moved, ', '), CORRUPTED_COLOR)
+                            contentWidth = math.max(contentWidth, entry.widget:getWidth())
+                            groupRows[#groupRows + 1] = { entry = entry }
+                        end
                     end
                 else
                     local color = SECTION_COLORS[tag]
                     if (tag == 'N' or tag == 'R') and rarityColor then
                         color = rarityColor
+                    end
+                    if isCorrupted(tag, index) then
+                        color = CORRUPTED_COLOR
                     end
 
                     local label, value
@@ -736,6 +792,20 @@ local function drawTooltip(target, payload, item, alt, liveSockets)
                         -- names it sits among rather than centred on its own.
                         groupRows[#groupRows + 1] =
                             { entry = entry, flush = TWO_COLUMN_TAGS[tag] and groupTable or nil }
+                    end
+
+                    local detail = tag == 'A' and alt and details[index]
+                    if detail and detail ~= '-' then
+                        local entry = createOutlinedLabel(detail, ATTRIBUTE_DETAIL_COLOR)
+                        contentWidth = math.max(contentWidth, entry.widget:getWidth())
+                        groupRows[#groupRows + 1] = { entry = entry, flush = groupTable }
+                    end
+
+                    local corruption = corruptionDetail(tag, index)
+                    if corruption then
+                        local entry = createOutlinedLabel(corruption, CORRUPTED_COLOR)
+                        contentWidth = math.max(contentWidth, entry.widget:getWidth())
+                        groupRows[#groupRows + 1] = { entry = entry, flush = TWO_COLUMN_TAGS[tag] and groupTable or nil }
                     end
                 end
             end

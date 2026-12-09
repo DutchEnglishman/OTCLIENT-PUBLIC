@@ -34,6 +34,19 @@ local function setButton(button, state, label)
   return label .. ': ' .. reason
 end
 
+-- Every child but the close button hangs off the one above it, and the wrapped labels size
+-- themselves to their text, so the window is their stack plus the close button below it.
+local function fitHeight()
+  local height = window:getPaddingTop() + window:getPaddingBottom()
+  for _, child in ipairs(window:getChildren()) do
+    if child:getId() ~= 'closeButton' then
+      height = height + child:getMarginTop() + child:getHeight()
+    end
+  end
+  local close = window:getChildById('closeButton')
+  window:setHeight(height + 10 + close:getHeight())
+end
+
 local function show(message)
   if not window then
     return
@@ -55,14 +68,12 @@ local function show(message)
   if #lines == 0 then
     table.insert(lines, 'None')
   end
-  local afflictions = window:getChildById('afflictions')
-  afflictions:setText(table.concat(lines, '\n'))
-  afflictions:setHeight(14 * #lines + 4)
-  window:setHeight(256 + 14 * #lines + 36)
+  window:getChildById('afflictions'):setText(table.concat(lines, '\n'))
   local reasons = {}
   table.insert(reasons, setButton(window:getChildById('collectButton'), message.collect, 'Collect'))
   table.insert(reasons, setButton(window:getChildById('challengeButton'), message.challenge, 'Challenge'))
   window:getChildById('reasons'):setText(table.concat(reasons, '\n'))
+  fitHeight()
   window:show()
   window:raise()
   window:focus()

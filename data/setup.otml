@@ -90,7 +90,7 @@ game
     item-ticks-per-frame: 500
     effect-ticks-per-frame: 90
     missile-ticks-per-frame: 75
-    animated-text-duration: 1000
+    animated-text-duration: 1400
     static-duration-per-character: 60
     min-static-text-duration: 3000
 

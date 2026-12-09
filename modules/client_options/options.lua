@@ -225,6 +225,14 @@ local function setup()
         g_settings.set('hideOthersServerLogMessagesDefaulted', true)
     end
 
+    -- Minimum brightness was pinned to 0% with no slider, so every existing
+    -- config holds 0 without anyone having chosen it. Moved to the default
+    -- once, the same way; after that the slider's value is the player's.
+    if not g_settings.getBoolean('ambientLightDefaulted') then
+        setOption('ambientLight', options.ambientLight.default, true)
+        g_settings.set('ambientLightDefaulted', true)
+    end
+
     -- Migration: restore normal mode when prior configs were set to heavy
     -- floor render modes that can make movement/animation feel too fast.
     if options.floorViewMode and (options.floorViewMode.value == 4 or options.floorViewMode.value == 1) then
@@ -256,7 +264,6 @@ local function setup()
         creatureInformationScale = 1,
         staticTextScale = 1,
         animatedTextScale = 1,
-        ambientLight = 0,
         floorFading = 500
     }
     for key, pinned in pairs(pinnedOptions) do
@@ -344,6 +351,7 @@ function controller:onInit()
             obj = { value = obj }
             options[k] = obj
         end
+        obj.default = obj.value
         g_settings.setDefault(k, obj.value)
     end
 

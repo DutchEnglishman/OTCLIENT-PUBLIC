@@ -7,14 +7,24 @@ UIWidget
     anchors.right: parent.right
     anchors.top: parent.top
 
-    // 22, not 60: the Ambient light and Floor Fading sliders that sat under
-    // this checkbox are gone. Both are pinned in data_options.lua -- ambient
-    // 0%, fading 500 ms -- and forced there on load in options.lua.
-    height: 22
+    // Floor Fading's slider is gone: pinned to 500 ms in data_options.lua and
+    // forced there on load in options.lua.
+    height: 44
 
     OptionCheckBox
       id: enableLights
       !text: tr('Enable lights')
+
+    OptionScaleScroll
+      id: ambientLight
+      anchors.top: prev.bottom
+      &minimumScrollValue: 0
+      &maximumScrollValue: 100
+      &scrollSize: 21
+      !tooltip: tr('How bright the darkest places get: unlit caves and nights. Torches and light spells still light up on top of it.')
+      @onSetup: |
+        local value = modules.client_options.getOption('ambientLight')
+        self:setText(tr('Minimum brightness: %d%%', value))
 
   SmallReversedQtPanel
     anchors.left: parent.left
@@ -27,6 +37,18 @@ UIWidget
       id: weatherEffects
       !text: tr('Show weather effects')
       !tooltip: tr('The faint wind or ash over a hunting ground while a weather event runs there.')
+
+  SmallReversedQtPanel
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: prev.bottom
+    margin-top: 7
+    height: 22
+
+    OptionCheckBox
+      id: rarityGlow
+      !text: tr('Show rarity glow on floor items')
+      !tooltip: tr('The shine on rare, epic and legendary items lying on the ground.')
 
   SmallReversedQtPanel
     anchors.left: parent.left

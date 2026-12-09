@@ -135,7 +135,7 @@ HuntingTaskTab < Button
 HuntingTasksWindow < MainWindow
   id: huntingTasksWindow
   !text: tr('Hunting Tasks')
-  size: 680 482
+  size: 760 482
   @onEscape: modules.game_huntingtasks.hide()
 
   HuntingTaskTab
@@ -157,6 +157,26 @@ HuntingTasksWindow < MainWindow
     anchors.top: parent.top
     margin-left: 4
     @onClick: modules.game_huntingtasks.selectTab('completed')
+
+  // At most one is on; on, the list shows only that kind. Hidden on a board
+  // with no boss tasks (Bram's).
+  HuntingTaskTab
+    id: filter_monsters
+    !text: tr('Monsters')
+    width: 60
+    anchors.left: prev.right
+    anchors.top: parent.top
+    margin-left: 12
+    @onClick: modules.game_huntingtasks.toggleKind('monsters')
+
+  HuntingTaskTab
+    id: filter_bosses
+    !text: tr('Bosses')
+    width: 60
+    anchors.left: prev.right
+    anchors.top: parent.top
+    margin-left: 4
+    @onClick: modules.game_huntingtasks.toggleKind('bosses')
 
   TextEdit
     id: searchEdit
@@ -263,14 +283,14 @@ HuntingTasksWindow < MainWindow
       anchors.left: parent.left
       anchors.top: creature.bottom
       margin-top: 10
-      width: 112
+      width: 136
 
     HuntingTaskFact
       id: factLevel
       anchors.left: prev.right
       anchors.top: prev.top
       margin-left: 6
-      width: 112
+      width: 136
 
     HuntingTaskFact
       id: factRuns
@@ -290,7 +310,7 @@ HuntingTasksWindow < MainWindow
 
     HuntingTaskRun
       id: run1
-      width: 112
+      width: 136
       height: 120
       anchors.left: parent.left
       anchors.top: progress.bottom
@@ -298,7 +318,7 @@ HuntingTasksWindow < MainWindow
 
     HuntingTaskRun
       id: run2
-      width: 112
+      width: 136
       height: 120
       anchors.left: prev.right
       anchors.top: prev.top

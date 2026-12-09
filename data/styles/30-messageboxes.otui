@@ -39,13 +39,14 @@ MessageBoxWindow < UIMessageBox
   Label
     id: title
     font: verdana-11px-antialised
-    text-offset: 0 2
+    text-offset: 0 0
     text-align: top
     anchors.top: parent.top
     anchors.bottom: parent.bottom
     anchors.left: parent.left
     anchors.right: parent.right
-    opacity: 0.5
+    opacity: 1
+    // Band is rows 8-22 of window_carved_slim; at 9 the caps sit on 12-19, centred.
     margin-top: 9
 
   Label
@@ -108,14 +109,15 @@ MessageBoxShopWindow < UIMessageBox
   Label
     id: title
     font: verdana-11px-antialised
-    text-offset: 0 2
+    text-offset: 0 0
     text-align: top
     anchors.top: parent.top
     anchors.bottom: parent.bottom
     anchors.left: parent.left
     anchors.right: parent.right
     text-vertical-auto-resize: true
-    opacity: 0.5
+    opacity: 1
+    // Band is rows 8-22 of window_carved_slim; at 9 the caps sit on 12-19, centred.
     margin-top: 9
     margin-right: 10
   Label

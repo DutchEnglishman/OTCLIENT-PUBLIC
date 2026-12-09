@@ -713,8 +713,15 @@ function lookMarkup(text, base)
     return out
 end
 
+-- What follows a monster's name in the lines that carry one: the loot head
+-- ("Loot of a corrupted orc:") and the server's combat lines (OTSERV
+-- Game::combatChangeHealth/combatChangeMana: "<name> loses", "<name> was
+-- healed", "<name> healed", "You heal <name> for", "an attack by <name>.").
+local NAME_ENDS = { ':', '.', ',', ' (', '\n', '\14', ' loses ', ' was ', ' healed ', ' for ', ' gains ' }
+
 -- Where "tainted" and "corrupted" stand in a line, as whole words in any case,
--- with the player's color for each: { { from, to, color }, ... } in order, or
+-- each span running on to the end of the monster's name (NAME_ENDS), with the
+-- player's color for each: { { from, to, color }, ... } in order, or
 -- nil when the line has neither. game_textmessage splits Server Log lines on
 -- these. With `base` (the line's own color) each color is kept apart from it.
 function variantSpans(text, base)
@@ -730,6 +737,14 @@ function variantSpans(text, base)
             if not from then
                 break
             end
+            local stop = #text + 1
+            for _, mark in ipairs(NAME_ENDS) do
+                local at = lower:find(mark, to + 1, true)
+                if at and at < stop then
+                    stop = at
+                end
+            end
+            to = stop - 1
             local color = colorFor(variant.key)
             if base then
                 color = apartFrom(color, base) or color

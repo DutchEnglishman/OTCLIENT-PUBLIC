@@ -392,8 +392,8 @@ end
 -- the crit color and the rest in the line's own color, plus the line with the
 -- bytes removed; nil when there is nothing to color.
 --
--- With `variants`, the words "tainted" and "corrupted" in a monster's name get
--- their colors too. Both colors are the player's, from the Colors page
+-- With `variants`, a "tainted" or "corrupted" monster's whole name ("corrupted
+-- demon") gets its variant color too. Both colors are the player's, from the Colors page
 -- (modules/game_colors); without it the crit stays red and the words plain.
 local CRIT_OPEN, CRIT_CLOSE = '\14', '\15'
 local CRIT_COLOR = '#ff3030'

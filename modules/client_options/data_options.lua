@@ -323,15 +323,20 @@ return {
             g_map.setFloatingEffect(value)
         end
     },
-    -- No UI any more: the slider was removed from styles/graphics/effects.otui,
-    -- so the setText that dressed it is gone with it. Pinned to 0% and forced
-    -- there on load in options.lua, so a saved percentage cannot outlive the
-    -- slider that set it.
+    -- Minimum brightness: no tile is drawn darker than this, however dark the
+    -- world light is. Caves get no world light at all (MapView::updateLight
+    -- gives every floor below the sea floor an empty Light), so at 0% an unlit
+    -- cave is pitch black. Existing configs were pinned to 0 and are moved to
+    -- the default once in options.lua.
     ambientLight                      = {
-        value = 0,
+        value = 30,
         action = function(value, options, controller, panels, extraWidgets)
             panels.gameMapPanel:setMinimumAmbientLight(value / 100)
-            panels.gameMapPanel:setDrawLights(options.enableLights.value)
+            panels.gameMapPanel:setDrawLights(options.enableLights.value and value < 100)
+            local slider = panels.graphicsEffectsPanel and panels.graphicsEffectsPanel:recursiveGetChildById('ambientLight')
+            if slider then
+                slider:setText(tr('Minimum brightness: %d%%', value))
+            end
         end
     },
     displayNames                      = {
@@ -535,6 +540,9 @@ return {
             end
         end
     },
+    -- Local only. Off takes the rarity glow off items lying on the floor
+    -- (opcode 72); game_attachedeffects' wearShine reads it.
+    rarityGlow                        = true,
     -- Local only. Off draws every mounted creature on foot: the mount sprite is
     -- skipped and the rider is drawn standing instead of seated. The server is
     -- never told, so mount speed and everything else still apply -- this only

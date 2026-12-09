@@ -29,6 +29,8 @@ local trackers = {}
 local trackerOpcode = nil
 local currentTab = 'active'
 local selectedId = nil
+-- nil shows every task; 'monsters' or 'bosses' only that kind (task.boss).
+local kindFilter = nil
 
 local SORTS = {'Level', 'Name', 'Kills'}
 local COLOR_DONE = '#6fae5c'
@@ -86,7 +88,19 @@ local function inTab(task, tab)
     return not activeEntry(task.id) and canStartAgain(task)
 end
 
+local function hasBossTasks()
+    for _, task in ipairs(state and state.tasks or {}) do
+        if task.boss == true then
+            return true
+        end
+    end
+    return false
+end
+
 local function matches(task, query)
+    if kindFilter and (task.boss == true) ~= (kindFilter == 'bosses') then
+        return false
+    end
     if query == '' or task.name:lower():find(query, 1, true) then
         return true
     end
@@ -164,7 +178,11 @@ local function refreshDetail()
         -- "Recommended level" did not fit in the box (cut to "Recommended le").
         fact('factLevel', tr('Suggested level'), tostring(task.level))
     end
-    fact('factRuns', tr('Completed'), string.format('%d / %d', task.runs, state.maxRuns))
+    local runsText = string.format('%d / %d', math.min(task.runs, state.maxRuns), state.maxRuns)
+    if task.runs > state.maxRuns then
+        runsText = runsText .. string.format(' + %d', task.runs - state.maxRuns)
+    end
+    fact('factRuns', tr('Completed'), runsText)
 
     local progress = detail:getChildById('progress')
     progress:setVisible(entry ~= nil)
@@ -194,7 +212,14 @@ local function refreshDetail()
             local later = type(task.later) == 'table' and task.later or state.laterRewards
             local lines = run == 1 and (task.reward or {}) or (later[run - 1] or {})
             local status = run <= task.runs and 'done' or (run == task.runs + 1 and 'current' or nil)
-            fillRun(widget, tr('Run %d', run), lines, status)
+            local title = tr('Run %d', run)
+            if repeating and run == state.maxRuns then
+                -- Past its last run Grizzly's task repeats for ever, for its own reward.
+                status = 'current'
+                title = tr('Repeat (done %d)', task.runs - state.maxRuns)
+                lines = type(task.repeatReward) == 'table' and task.repeatReward or lines
+            end
+            fillRun(widget, title, lines, status)
         end
     end
 
@@ -292,6 +317,15 @@ local function refreshHeader()
     for _, tab in ipairs({'active', 'available', 'completed'}) do
         window:getChildById('tab_' .. tab):setOn(tab == currentTab)
     end
+    local filtering = hasBossTasks()
+    if not filtering then
+        kindFilter = nil
+    end
+    for _, kind in ipairs({'monsters', 'bosses'}) do
+        local button = window:getChildById('filter_' .. kind)
+        button:setVisible(filtering)
+        button:setOn(kind == kindFilter)
+    end
 
     local slots = window:recursiveGetChildById('slots')
     slots:destroyChildren()
@@ -316,6 +350,15 @@ end
 
 function selectTab(tab)
     currentTab = tab
+    selectedId = nil
+    if state then
+        refreshHeader()
+        refreshList()
+    end
+end
+
+function toggleKind(kind)
+    kindFilter = kindFilter ~= kind and kind or nil
     selectedId = nil
     if state then
         refreshHeader()

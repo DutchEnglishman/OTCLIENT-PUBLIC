@@ -229,6 +229,15 @@ QtButton < UIButton
     color: $textDisabled
     opacity: 0.8
 
+// The buttons of pop-ups (message boxes, server modal dialogs): Verdana 11 rather than
+// the 8px cipsoftFont, which was too small to read on the button art. Verdana is wider,
+// so whoever makes one sizes it to its text (UIMessageBox:addButton) instead of a fixed
+// width; that is why the rest of the client keeps cipsoftFont.
+PopupButton < QtButton
+  font: verdana-11px-antialised
+  color: $textBright
+  height: 20
+
 BigPremiumButton < UIButton
   size: 128 37
   image-source: /images/ui/getpremium

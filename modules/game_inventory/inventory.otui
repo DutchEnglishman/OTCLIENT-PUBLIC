@@ -505,27 +505,23 @@ PhantomMiniWindow
       anchors.bottom: boots.bottom
       anchors.top: tools.bottom
       margin-top: 3
+      !tooltip: tr('Free capacity')
 
-      Label
-        !text: tr('Cap')
-        text.align: center
-        ttf-font: verdana-bold
-        ttf-font-size: 8
-        ttf-stroke: 1 #000000
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.top
-        color: $textColor
-        margin-top: 0
-
+      // One line, placed like taskPoints beside it. The box is 19px tall and
+      // an outlined 8px Verdana line is about 14px, so a "Cap" caption above
+      // the number overlapped it; the caption lives in the tooltip instead.
       Label
         id: capacity
         !text: '10000'
+        phantom: true
         ttf-font: verdana-bold
         ttf-font-size: 8
         ttf-stroke: 1 #000000
         text-align: center
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        margin-top: 5
         color: $textColor
 
   UIWidget

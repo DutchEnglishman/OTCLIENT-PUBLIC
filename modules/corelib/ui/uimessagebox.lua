@@ -148,10 +148,9 @@ end
 
 function UIMessageBox:addButton(text, callback)
     local holder = self:getChildById('holder')
-    local button = g_ui.createWidget('QtButton', holder)
-    button:setWidth(math.max(48, 10 + (string.len(text) * 8)))
-    button:setHeight(20)
+    local button = g_ui.createWidget('PopupButton', holder)
     button:setText(text)
+    button:setWidth(math.max(48, button:getTextSize().width + 20))
     connect(button, {
         onClick = callback
     })

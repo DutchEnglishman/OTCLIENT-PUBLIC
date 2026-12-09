@@ -130,6 +130,11 @@ local TINT_FRAMES = {
     corners = '/images/ui/item-corner-tint',
 }
 local TINT_CLIP = '0 0 32 32'
+-- The same frames without the slot art, for the see-through equipment slots.
+local SEE_THROUGH_FRAMES = {
+    ['/images/ui/item-frame-tint'] = '/images/ui/item-frame-glow',
+    ['/images/ui/item-corner-tint'] = '/images/ui/item-corner-glow',
+}
 local NO_BACKGROUND = '#00000000'
 local FRAME_SOURCES = {
     ['/images/ui/rarity_frames'] = true,
@@ -186,7 +191,22 @@ function ItemsDatabase.setInventoryFrame(widget, item)
     end
     ItemsDatabase.setCorruptionGlow(widget, item)
     if colorFrames() then
-        applyColorFrame(widget, item, '', true)
+        -- TSR (Dec 2026): the equipment slots are see-through, so they get the
+        -- frame alone (the _glow pictures: white where the frame glows, clear
+        -- everywhere else) tinted with the image color. The _tint pictures used
+        -- by containers are the dark slot art with a hole, which would fill the
+        -- slot again.
+        local image, color = ItemsDatabase.getFrame(item)
+        widget:setBackgroundColor(NO_BACKGROUND)
+        if image then
+            widget:setImageSource(SEE_THROUGH_FRAMES[image] or image)
+            widget:setImageClip(TINT_CLIP)
+            widget:setImageColor(color)
+        else
+            widget:setImageClip(nil)
+            widget:setImageSource('')
+            widget:setImageColor('white')
+        end
         return
     end
     local rarityClip, rarityImage = ItemsDatabase.getClipAndImagePath(item)

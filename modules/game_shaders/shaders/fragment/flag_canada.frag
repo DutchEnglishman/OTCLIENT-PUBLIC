@@ -1,5 +1,6 @@
 uniform float u_Time;
 uniform sampler2D u_Tex0;
+uniform vec4 u_BodyRect;
 varying vec2 v_TexCoord;
 
 const float GRID = 20.0;
@@ -39,19 +40,23 @@ void main()
     if (col.a < 0.01)
         discard;
 
-    vec2 lo = vec2(1.0);
-    vec2 hi = vec2(0.0);
-    for (int i = 0; i < 20; i++) {
-        for (int j = 0; j < 20; j++) {
-            vec2 p = (vec2(float(i), float(j)) + 0.5) / GRID;
-            if (texture2D(u_Tex0, p).a > 0.5) {
-                lo = min(lo, p);
-                hi = max(hi, p);
+    vec2 lo = u_BodyRect.xy;
+    vec2 hi = u_BodyRect.zw;
+    if (hi.x <= lo.x) {
+        lo = vec2(1.0);
+        hi = vec2(0.0);
+        for (int i = 0; i < 20; i++) {
+            for (int j = 0; j < 20; j++) {
+                vec2 p = (vec2(float(i), float(j)) + 0.5) / GRID;
+                if (texture2D(u_Tex0, p).a > 0.5) {
+                    lo = min(lo, p);
+                    hi = max(hi, p);
+                }
             }
         }
+        lo -= 0.5 / GRID;
+        hi += 0.5 / GRID;
     }
-    lo -= 0.5 / GRID;
-    hi += 0.5 / GRID;
 
     vec2 uv = (v_TexCoord - lo) / max(hi - lo, vec2(0.001));
     uv.y = 1.0 - uv.y;
@@ -65,4 +70,4 @@ void main()
     float sheen = smoothstep(0.93, 1.0, sin((uv.x + uv.y) * 3.0 - u_Time * 1.6)) * 0.22;
 
     gl_FragColor = vec4(clamp(flag * shade + sheen, 0.0, 1.0), col.a);
-}
+}

@@ -7,6 +7,13 @@
 local OPCODE = 91
 local BAR_SIZE = 1000
 local TRACK_WIDTH = 130 -- inside the track's 1 px padding, see fishing.otui
+-- The bar sits above the whirlpool (FishingBar's margin-top in fishing.otui). A whirlpool on the
+-- top row of the screen leaves no room there, so the bar moves under it instead: attached to the
+-- tile below, BELOW_MARGIN px down. TOP_ROOM keeps it clear of the health and mana bars drawn
+-- over the top of the map. FLIP_CHECK_MS waits for the map to have placed the bar once.
+local BELOW_MARGIN = 4
+local TOP_ROOM = 24
+local FLIP_CHECK_MS = 50
 
 local current = nil
 local swallowRelease = false
@@ -51,10 +58,28 @@ local function close()
   current = nil
 end
 
+-- Above the whirlpool would be off the top of the map: move the bar under it, once.
+local function keepOnScreen()
+  if current.flipped or g_clock.millis() - current.startedAt < FLIP_CHECK_MS then
+    return
+  end
+  current.flipped = true
+  if current.widget:getY() >= mapPanel:getY() + TOP_ROOM then
+    return
+  end
+  local below = g_map.getTile({x = current.position.x, y = current.position.y + 1, z = current.position.z})
+  if not below or not current.tile:detachWidget(current.widget) then
+    return
+  end
+  current.widget:setMarginTop(BELOW_MARGIN)
+  below:attachWidget(current.widget)
+end
+
 local function update()
   if not current or current.stopped then
     return
   end
+  keepOnScreen()
   local at, done = pointerPosition()
   current.pointer:setMarginLeft(toPixels(at))
   if done then
@@ -90,6 +115,8 @@ local function show(data)
     id = data.id,
     sweepMs = data.sweepMs,
     startedAt = g_clock.millis(),
+    position = {x = data.x, y = data.y, z = data.z},
+    tile = tile,
     widget = widget,
     track = track,
     pointer = pointer,

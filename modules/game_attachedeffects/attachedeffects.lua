@@ -395,6 +395,12 @@ local shines = {}
 -- The tile-wide texture lit everything on the tile regardless, so this is the
 -- narrower of the two.
 local function wearShine(tile, itemId, shader)
+    -- client_options rarityGlow (Options, Graphics, Effects). Read here rather
+    -- than kept, because refreshShines re-dresses every shining tile each pass:
+    -- toggling it takes effect within one pass, either way.
+    if shader ~= '' and modules.client_options and modules.client_options.getOption('rarityGlow') == false then
+        shader = ''
+    end
     for _, item in ipairs(tile:getItems()) do
         if not item:isGround() and item:getId() == itemId then
             item:setShader(shader)
