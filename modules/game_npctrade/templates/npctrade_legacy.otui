@@ -58,6 +58,18 @@ MainWindow
     margin-left: 5
     margin-top: 5
 
+  // Only for the NPCs that keep a buyback list (OTSERV data/buyback/); when it
+  // shows, the three tabs share the row (setBuybackTabVisible).
+  TabButton
+    id: buybackTab
+    !tooltip: tr("What you sold to this NPC since the server save, to buy back")
+    !text: tr('Buy back')
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-left: 5
+    margin-top: 5
+    visible: false
+
   FlatPanel
     height: 250
     anchors.left: parent.left

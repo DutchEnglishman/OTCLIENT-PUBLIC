@@ -48,12 +48,40 @@ local function npcShortName(npc)
     return type(npc) == 'string' and npc:match('^%S+') or 'Grizzly'
 end
 
+-- A task repeats past its last run when the board does and the task does not
+-- say `repeatable = false` (Grizzly's tasks with noRepeat, Dec 2026).
+local function taskRepeats(task)
+    return state.repeatable == true and task.repeatable ~= false
+end
+
 local function canStartAgain(task)
-    return task.runs < state.maxRuns or state.repeatable == true
+    return task.runs < state.maxRuns or taskRepeats(task)
 end
 
 local function emptyOutfit()
     return {type = 0, head = 0, body = 0, legs = 0, feet = 0, addons = 0}
+end
+
+-- Shows a task's creature filling its box (creatureBox, with the UICreature
+-- "creature" inside it, huntingtasks.otui). The client paints every creature on a
+-- 64x64 canvas made for 2x2 monsters and shrinks that canvas into the widget, so a
+-- 1x1 monster (most of them) came out at half size. A 1x1 one gets a widget twice
+-- the box, centred on it, so the monster itself fills the box.
+local function showCreature(parent, outfit)
+    outfit = outfit or emptyOutfit()
+    local box = parent:getChildById('creatureBox')
+    local widget = box:getChildById('creature')
+    widget:setOutfit(outfit)
+    local inner = box:getWidth() - 2
+    local size = inner
+    if outfit.type and outfit.type > 0 then
+        local thing = g_things.getThingType(outfit.type, ThingCategoryCreature)
+        if thing and thing:getWidth() <= 1 and thing:getHeight() <= 1 then
+            size = inner * 2
+        end
+    end
+    widget:setWidth(size)
+    widget:setHeight(size)
 end
 
 local function activeEntry(id)
@@ -154,16 +182,36 @@ local function refreshDetail()
     end
 
     local entry = activeEntry(task.id)
-    detail:getChildById('creature'):setOutfit(task.outfit or emptyOutfit())
+    showCreature(detail, task.outfit)
     detail:getChildById('name'):setText(task.name)
-    detail:getChildById('counts'):setText('Counts: ' .. table.concat(task.monsters or {}, ', '))
+    -- A group task shows every monster as a picture under the runs instead of the
+    -- "Counts:" line; a single-monster task keeps the line (Mike, 15 Dec 2026).
+    local creatures = detail:getChildById('creatures')
+    creatures:destroyChildren()
+    local list = task.creatures or {}
+    local grid = #list > 1
+    detail:getChildById('counts'):setText(grid and tr('Counts the monsters below') or ('Counts: ' .. table.concat(task.monsters or {}, ', ')))
+    if grid then
+        for _, entry in ipairs(list) do
+            local cell = g_ui.createWidget('HuntingTaskCreature', creatures)
+            showCreature(cell, entry.outfit)
+            local name = (entry.name or ''):gsub("(%a)([%w']*)", function(first, rest) return first:upper() .. rest end)
+            cell:getChildById('name'):setText(name)
+            cell:setTooltip(name)
+        end
+        local rows = math.ceil(#list / 4)
+        creatures:setHeight(rows * 62 + (rows - 1) * 2)
+    else
+        creatures:setHeight(0)
+    end
+    creatures:setVisible(grid)
 
     local function fact(id, title, value)
         local widget = detail:getChildById(id)
         widget:getChildById('title'):setText(title)
         widget:getChildById('value'):setText(value)
     end
-    local repeating = state.repeatable == true and task.runs >= state.maxRuns
+    local repeating = taskRepeats(task) and task.runs >= state.maxRuns
     fact('factKills', tr('Kills'), tostring(task.kills))
     if task.stages then
         -- Bram's tasks carry no recommended level; the slot shows the stage.
@@ -268,7 +316,7 @@ function refreshList()
     for _, task in ipairs(list) do
         local row = g_ui.createWidget('HuntingTaskRow', taskList)
         row.taskId = task.id
-        row:getChildById('creature'):setOutfit(task.outfit or emptyOutfit())
+        showCreature(row, task.outfit)
         row:getChildById('name'):setText(task.name)
         local entry = activeEntry(task.id)
         local bar = row:getChildById('bar')
@@ -388,18 +436,32 @@ end
 
 -- Task Tracker --------------------------------------------------------------
 
+-- The last tracker figures, so Kodiak's daily part (dailydelivery.lua) can redraw
+-- the tracker without a new hunting payload.
+local lastTracker = {}
+
 local function refreshTracker(active, maxActive, npc)
     if not tracker then
         return
     end
+    lastTracker = {active = active, maxActive = maxActive, npc = npc}
     local panel = tracker:getChildById('contentsPanel')
     panel:destroyChildren()
     local doneText = tr('Done: report to %s', npcShortName(npc))
+    local rowCount = 0
+    -- A thin line between the slots (Dec 2026).
+    local function line()
+        if rowCount > 0 then
+            g_ui.createWidget('HuntingTrackerLine', panel)
+        end
+        rowCount = rowCount + 1
+    end
     for _, entry in ipairs(active or {}) do
+        line()
         local row = g_ui.createWidget('HuntingTrackerRow', panel)
         local kills = math.min(entry.kills, entry.required)
         local done = kills >= entry.required
-        row:getChildById('creature'):setOutfit(entry.outfit or emptyOutfit())
+        showCreature(row, entry.outfit)
         row:getChildById('name'):setText(entry.name)
         row:getChildById('name'):setColor(done and COLOR_DONE or '#eef2f6')
         local bar = row:getChildById('bar')
@@ -408,8 +470,17 @@ local function refreshTracker(active, maxActive, npc)
         bar:setBackgroundColor(done and COLOR_DONE or COLOR_CURRENT)
     end
     for _ = #(active or {}) + 1, maxActive or 5 do
+        line()
         g_ui.createWidget('HuntingTrackerEmpty', panel)
     end
+    -- Kodiak Adams' daily delivery, under the hunting slots.
+    if fillDailyTracker then
+        fillDailyTracker(panel)
+    end
+end
+
+function refreshTrackerNow()
+    refreshTracker(lastTracker.active, lastTracker.maxActive, lastTracker.npc)
 end
 
 function toggleTracker()
@@ -481,6 +552,14 @@ local function onOpcode(proto, code, buffer)
         return
     end
 
+    -- Kodiak Adams' daily delivery (dailydelivery.lua), on Grizzly's opcode.
+    if payload.action == 'daily' then
+        if onDailyPayload then
+            onDailyPayload(payload)
+        end
+        return
+    end
+
     if payload.action ~= 'window' then
         return
     end
@@ -529,6 +608,10 @@ local function onGameEnd()
     if tracker then
         tracker:getChildById('contentsPanel'):destroyChildren()
     end
+    lastTracker = {}
+    if dailyGameEnd then
+        dailyGameEnd()
+    end
 end
 
 function init()
@@ -536,6 +619,9 @@ function init()
 
     window = g_ui.createWidget('HuntingTasksWindow', modules.game_interface.getRootPanel())
     window:hide()
+    if dailyInit then
+        dailyInit()
+    end
 
     local sortBox = window:getChildById('sortBox')
     for _, label in ipairs(SORTS) do
@@ -584,6 +670,9 @@ function terminate()
     if window then
         window:destroy()
         window = nil
+    end
+    if dailyTerminate then
+        dailyTerminate()
     end
     protocol = nil
 end

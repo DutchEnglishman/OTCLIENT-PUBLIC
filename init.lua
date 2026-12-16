@@ -127,6 +127,18 @@ if ENABLE_SERVERS then
         httpLogin = false,
         useAuthenticator = false
     }
+
+    -- The local test server (OTSERV\local-test\start-server.bat). Dev build only
+    -- (TSRclient_dev.exe): a release client never lists it.
+    if g_scriptIntegrity and not g_scriptIntegrity.isEnforced() then
+        Servers_init["127.0.0.1"] = {
+            name = "Local",
+            port = 7171,
+            protocol = 860,
+            httpLogin = false,
+            useAuthenticator = false
+        }
+    end
 end
 
 g_app.setName("The Shattered Realms");

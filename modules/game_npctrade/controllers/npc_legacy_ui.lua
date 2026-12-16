@@ -1,5 +1,9 @@
 local BUY = 1
 local SELL = 2
+-- The Buyback tab (OTSERV data/buyback/): what this player sold to this NPC since
+-- the server save. Its tiles are built from the server's list, not the goods packet.
+local BUYBACK = 3
+local currentTradeType = BUY
 local DEFAULT_CURRENCY = 'gold'
 local DEFAULT_CURRENCY_DECIMAL = false
 local CURRENCY = DEFAULT_CURRENCY
@@ -44,6 +48,11 @@ local capacityLabel = nil
 local tradeButton = nil
 local buyTab = nil
 local sellTab = nil
+local buybackTab = nil
+-- The NPC the Buyback tab belongs to, and the fee (percent) its prices include.
+local buybackNpc = nil
+local buybackFee = 20
+local BUYBACK_OPCODE = 121
 local initialized = false
 
 local showWeight = true
@@ -57,7 +66,7 @@ local SELL_ALL_MAX_AMOUNT = 100
 
 local playerFreeCapacity = 0
 local playerMoney = 0
-local tradeItems = {[BUY] = {}, [SELL] = {}}
+local tradeItems = {[BUY] = {}, [SELL] = {}, [BUYBACK] = {}}
 local playerItems = {}
 local selectedItem = nil
 
@@ -106,10 +115,12 @@ function controllerNpcTrader:legacy_init()
 
     buyTab = npcWindow:getChildById('buyTab')
     sellTab = npcWindow:getChildById('sellTab')
+    buybackTab = npcWindow:getChildById('buybackTab')
 
     radioTabs = UIRadioGroup.create()
     radioTabs:addWidget(buyTab)
     radioTabs:addWidget(sellTab)
+    radioTabs:addWidget(buybackTab)
     radioTabs:selectWidget(buyTab)
     radioTabs.onSelectionChange = onTradeTypeChange
 
@@ -180,9 +191,20 @@ function onQuantityValueChange(quantity)
 end
 
 function onTradeTypeChange(radioTabs, selected, deselected)
-    tradeButton:setText(selected:getText())
+    if selected == buybackTab then
+        currentTradeType = BUYBACK
+        tradeButton:setText(tr('Buy back'))
+    elseif selected == sellTab then
+        currentTradeType = SELL
+        tradeButton:setText(selected:getText())
+    else
+        currentTradeType = BUY
+        tradeButton:setText(selected:getText())
+    end
     selected:setOn(true)
-    deselected:setOn(false)
+    if deselected then
+        deselected:setOn(false)
+    end
 
     local currentTradeType = getCurrentTradeType()
     buyWithBackpack:setVisible(currentTradeType == BUY)
@@ -196,6 +218,15 @@ function onTradeTypeChange(radioTabs, selected, deselected)
 end
 
 function onTradeClick()
+    if getCurrentTradeType() == BUYBACK then
+        local protocolGame = g_game.getProtocolGame()
+        if protocolGame and selectedItem and buybackNpc then
+            protocolGame:sendExtendedOpcode(BUYBACK_OPCODE, json.encode({
+                action = 'buy', npc = buybackNpc, id = selectedItem.lineId, count = quantityScroll:getValue()
+            }))
+        end
+        return
+    end
     if getCurrentTradeType() == BUY then
         g_game.buyItem(selectedItem.ptr, quantityScroll:getValue(), ignoreCapacity:isChecked(),
                        buyWithBackpack:isChecked())
@@ -362,11 +393,7 @@ function clearSelectedItem()
 end
 
 function getCurrentTradeType()
-    if tradeButton:getText() == tr('Buy') then
-        return BUY
-    else
-        return SELL
-    end
+    return currentTradeType
 end
 
 function getItemPrice(item, single)
@@ -374,6 +401,10 @@ function getItemPrice(item, single)
     local single = single or false
     if not single then
         amount = quantityScroll:getValue()
+    end
+    if getCurrentTradeType() == BUYBACK then
+        -- The server's sum: what the NPC paid for all of them, plus the fee, rounded up.
+        return math.ceil(item.unitExact * amount * (100 + buybackFee) / 100)
     end
     if getCurrentTradeType() == BUY then
         if buyWithBackpack:isChecked() then
@@ -408,6 +439,9 @@ end
 -- Affordability is settled by the NPC, which refuses and says why. Capacity
 -- is still checked here because that one the client does know.
 function canTradeItemLegacy(item)
+    if getCurrentTradeType() == BUYBACK then
+        return getSpendableBalance() >= getItemPrice(item, true)
+    end
     if getCurrentTradeType() == BUY then
         return ignoreCapacity:isChecked() or playerFreeCapacity >= item.weight
     else
@@ -450,7 +484,16 @@ end
 function refreshItem(item)
     nameLabel:setText(item.name)
 
-    if getCurrentTradeType() == BUY then
+    if getCurrentTradeType() == BUYBACK then
+        local affordable = 0
+        local balance = getSpendableBalance()
+        while affordable < math.min(item.count, 100) and
+            math.ceil(item.unitExact * (affordable + 1) * (100 + buybackFee) / 100) <= balance do
+            affordable = affordable + 1
+        end
+        quantityScroll:setMinimum(1)
+        quantityScroll:setMaximum(math.max(0, affordable))
+    elseif getCurrentTradeType() == BUY then
         local capacityMaxCount = math.floor(playerFreeCapacity / item.weight)
         if ignoreCapacity:isChecked() then
             capacityMaxCount = 65535
@@ -505,8 +548,16 @@ function refreshTradeItems()
 
         local itemWidget = itemBox:getChildById('item')
         itemWidget:setItem(item.ptr)
-        itemWidget.onMouseRelease = itemPopup
-        applyItemInfo(itemBox)
+        if item.lineId then
+            -- A bought-back item is not in the shop, so there is nothing to Look at;
+            -- its stats are in the tooltip the server sent with it.
+            if item.tip and item.tip ~= '' then
+                itemBox:setTooltip(item.tip)
+            end
+        else
+            itemWidget.onMouseRelease = itemPopup
+            applyItemInfo(itemBox)
+        end
 
         radioItems:addWidget(itemBox)
     end
@@ -545,7 +596,7 @@ function refreshPlayerGoods()
 
         local searchCondition = (searchFilter == '') or
                                     (searchFilter ~= '' and string.find(item.name:lower(), searchFilter) ~= nil)
-        local showAllItemsCondition = (currentTradeType == BUY) or (showAllItems:isChecked()) or
+        local showAllItemsCondition = (currentTradeType == BUY) or (currentTradeType == BUYBACK) or (showAllItems:isChecked()) or
                                           (currentTradeType == SELL and not showAllItems:isChecked() and canTrade)
         itemWidget:setVisible(searchCondition and showAllItemsCondition)
 
@@ -575,6 +626,10 @@ function onOpenNpcTrade(items)
 
     tradeItems[BUY] = {}
     tradeItems[SELL] = {}
+    -- A buyback NPC sends its list right behind this packet (setShopBuyback).
+    tradeItems[BUYBACK] = {}
+    buybackNpc = nil
+    setBuybackTabVisible(false)
 
     for key, item in pairs(items) do
         if item[4] > 0 then
@@ -600,6 +655,68 @@ function onOpenNpcTrade(items)
     addEvent(function()
         controllerNpcTrader:legacy_show()
     end) -- player goods has not been parsed yet
+end
+
+-- The tab row: Buy and Sell share it half and half, or all three a third each.
+function setBuybackTabVisible(state)
+    if not buybackTab or buybackTab:isVisible() == state then
+        return
+    end
+    buyTab:breakAnchors()
+    sellTab:breakAnchors()
+    buybackTab:breakAnchors()
+    buyTab:addAnchor(AnchorTop, 'parent', AnchorTop)
+    sellTab:addAnchor(AnchorTop, 'parent', AnchorTop)
+    buybackTab:addAnchor(AnchorTop, 'parent', AnchorTop)
+    buyTab:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+    if state then
+        local width = math.floor((npcWindow:getWidth() - npcWindow:getPaddingLeft() - npcWindow:getPaddingRight() - 10) / 3)
+        buyTab:setMarginRight(0)
+        buyTab:setWidth(width)
+        sellTab:addAnchor(AnchorLeft, 'buyTab', AnchorRight)
+        sellTab:setWidth(width)
+        buybackTab:addAnchor(AnchorLeft, 'sellTab', AnchorRight)
+        buybackTab:addAnchor(AnchorRight, 'parent', AnchorRight)
+    else
+        buyTab:addAnchor(AnchorRight, 'parent', AnchorHorizontalCenter)
+        buyTab:setMarginRight(5)
+        sellTab:addAnchor(AnchorLeft, 'parent', AnchorHorizontalCenter)
+        sellTab:addAnchor(AnchorRight, 'parent', AnchorRight)
+        if currentTradeType == BUYBACK then
+            radioTabs:selectWidget(#tradeItems[BUY] > 0 and buyTab or sellTab)
+        end
+    end
+    buybackTab:setVisible(state)
+end
+
+-- The server's buyback list for the open NPC (OTSERV data/buyback/buyback.lua,
+-- Buyback.send): {npc, fee, lines = {{id, clientId, name, count, unit, unitExact,
+-- weight, tip}}}. Sent when the window opens and after every sale and buyback.
+function setShopBuyback(payload)
+    if not initialized or type(payload) ~= 'table' then
+        return
+    end
+    buybackNpc = payload.npc
+    buybackFee = tonumber(payload.fee) or 20
+    tradeItems[BUYBACK] = {}
+    for _, line in ipairs(payload.lines or {}) do
+        local item = Item.create(line.clientId, math.min(line.count, 100))
+        table.insert(tradeItems[BUYBACK], {
+            ptr = item,
+            name = line.name .. (line.count > 1 and (' (' .. line.count .. ')') or ''),
+            weight = (tonumber(line.weight) or 0) / 100,
+            price = tonumber(line.unit) or 0,
+            unitExact = tonumber(line.unitExact) or 0,
+            count = tonumber(line.count) or 1,
+            lineId = line.id,
+            tip = line.tip,
+        })
+    end
+    setBuybackTabVisible(true)
+    if currentTradeType == BUYBACK then
+        refreshTradeItems()
+        refreshPlayerGoods()
+    end
 end
 
 function closeNpcTradeLegacy()

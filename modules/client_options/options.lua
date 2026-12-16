@@ -539,6 +539,12 @@ function getSidePanelOpacity()
     return options.sidePanelOpacity.value / 100
 end
 
+-- The equipment panel and its slots (EquipmentSlotFill, data/styles/10-items.otui),
+-- from the "Equipment opacity" slider.
+function getEquipmentOpacity()
+    return options.equipmentOpacity.value / 100
+end
+
 function getOption(key)
     local option = options[key]
     if option == nil then

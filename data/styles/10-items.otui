@@ -38,9 +38,30 @@ Item < UIItem
     focusable: false
     visible: false
 
+// The inside of an equipment slot, behind the item and the empty-slot picture:
+// the middle of the full slot picture (containerslot without its 3 px rim, so the
+// frame drawn by the slot itself, grey or golden, stays on top of nothing). Its
+// opacity is the "Equipment opacity" slider (Settings > Interface > Appearance),
+// 0 by default: the see-through look below. At 100 the slot looks as it did
+// before the frame-only change.
+EquipmentSlotFill < UIWidget
+  image-source: /images/inventory/containerslot
+  image-clip: 3 3 28 38
+  anchors.fill: parent
+  margin: 3
+  phantom: true
+  focusable: false
+  opacity: 0
+  @onSetup: |
+    if modules.client_options and modules.client_options.getEquipmentOpacity then
+      self:setOpacity(modules.client_options.getEquipmentOpacity())
+    end
+
 // TSR (Dec 2026): only the slot's frame is drawn; the inside is see-through,
 // so the item (or the empty-slot picture) stands on the map. The _frame
 // pictures are containerslot / containerslot_goldenborder with the inside cut out.
+// The inside can be filled back in by the player: EquipmentSlotFill, first child
+// so everything else is drawn over it.
 MainInventoryItem < UIWidget
   image-source: /images/inventory/containerslot_frame
   image-border: 3
@@ -48,6 +69,8 @@ MainInventoryItem < UIWidget
   size: 34 34
   $on:
     image-source: /images/inventory/containerslot_goldenborder_frame
+
+  EquipmentSlotFill
 
   // Its own copy rather than the one on Item: an equipment slot is a plain
   // UIWidget, not a UIItem, so it does not inherit that style's children.

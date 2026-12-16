@@ -298,7 +298,7 @@ ColorsChat < UIWidget
 // Profiles: pick one (each holds everything on this page), save the page as a
 // new one, delete one, and tie one to the character that is logged in.
 ColorsProfiles < UIWidget
-  height: 117
+  height: 150
   margin-top: 6
 
   Label
@@ -345,7 +345,7 @@ ColorsProfiles < UIWidget
       size: 64 20
 
     UIWidget
-      !tooltip: tr('A profile holds everything on this page: colors, prices, item lists, sparkles, markers and switches. Changes save into the profile you are on. Saved on this computer.')
+      !tooltip: tr('A profile holds everything on this page: colors, prices, item lists, sparkles, markers, switches and panel opacity. Changes save into the profile you are on. Saved on this computer.')
       image-source: /images/icons/show_gui_help_grey
       size: 12 12
       anchors.right: parent.right
@@ -402,9 +402,106 @@ ColorsProfiles < UIWidget
       !tooltip: tr('This character switches to this profile every time it logs in.')
       color: $textColor
 
+  // The profile code (makeShareCode): moved here from under Loot messages
+  // and named for what it is (Dec 2026).
+  SmallReversedQtPanel
+    id: codeRow
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: characterRow.bottom
+    margin-top: 3
+    height: 30
+
+    QtButton
+      id: copyCode
+      !text: tr('Copy profile code')
+      !tooltip: tr('Copy the colors, prices and panel opacity of this profile as a code. Paste it in chat so a friend can use it with Paste profile code. Item lists, sparkles, markers and switches are not in the code.')
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 4
+      size: 110 20
+
+    QtButton
+      id: pasteCode
+      !text: tr('Paste profile code')
+      !tooltip: tr('Use a profile code someone copied, on the profile you are on: its colors become your Custom set, and its prices and panel opacity are used.')
+      anchors.left: copyCode.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 6
+      size: 110 20
+
+    Label
+      id: status
+      anchors.left: pasteCode.right
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 10
+      color: $textDim
+
+// Panel opacity, last on the page: three Settings options (client_options) shown
+// here instead of on Graphics, also saved in the profile and its code. The sliders
+// are the options window's own OptionScaleScroll, so dragging one calls setOption.
+ColorsOpacity < UIWidget
+  height: 92
+  margin-top: 6
+
+  Label
+    id: title
+    !text: tr('Panel opacity')
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 2
+    color: $textBright
+    text-auto-resize: true
+
+  SmallReversedQtPanel
+    id: sideRow
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: title.bottom
+    margin-top: 4
+    height: 22
+
+    OptionScaleScroll
+      id: sidePanelOpacity
+      anchors.fill: parent
+      !tooltip: tr('How solid the health, minimap and options panels are drawn. 60%% is the usual tint, 0%% fully see-through. Saved in the profile you are on.')
+      &minimumScrollValue: 0
+      &maximumScrollValue: 100
+
+  SmallReversedQtPanel
+    id: windowRow
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: sideRow.bottom
+    margin-top: 3
+    height: 22
+
+    OptionScaleScroll
+      id: sidePanelWindowOpacity
+      anchors.fill: parent
+      !tooltip: tr('How solid the frame of every side panel window (skills, battle list, VIP and the rest) is drawn. Titles and contents stay readable; containers keep their usual look. Saved in the profile you are on.')
+      &minimumScrollValue: 0
+      &maximumScrollValue: 100
+
+  SmallReversedQtPanel
+    id: equipmentRow
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: windowRow.bottom
+    margin-top: 3
+    height: 22
+
+    OptionScaleScroll
+      id: equipmentOpacity
+      anchors.fill: parent
+      !tooltip: tr('How solid the equipment panel is drawn: its background and the inside of the slots. 0%% is see-through; the items, empty-slot pictures and colored frames always show in full. Saved in the profile you are on.')
+      &minimumScrollValue: 0
+      &maximumScrollValue: 100
+
 // The block under the rows: one switch and sharing.
 ColorsExtras < UIWidget
-  height: 152
+  height: 115
   margin-top: 6
 
   Label
@@ -495,40 +592,6 @@ ColorsExtras < UIWidget
       anchors.verticalCenter: parent.verticalCenter
       margin-right: 4
       size: 90 18
-
-  SmallReversedQtPanel
-    id: buttonsRow
-    anchors.left: parent.left
-    anchors.right: parent.right
-    anchors.top: markersRow.bottom
-    margin-top: 7
-    height: 30
-
-    QtButton
-      id: copyCode
-      !text: tr('Copy code')
-      !tooltip: tr('Copy your colors and prices as a code you can paste in chat for a friend')
-      anchors.left: parent.left
-      anchors.verticalCenter: parent.verticalCenter
-      margin-left: 4
-      size: 80 20
-
-    QtButton
-      id: pasteCode
-      !text: tr('Paste code')
-      !tooltip: tr('Use a code someone copied: it becomes your Custom set and your prices')
-      anchors.left: copyCode.right
-      anchors.verticalCenter: parent.verticalCenter
-      margin-left: 6
-      size: 80 20
-
-    Label
-      id: status
-      anchors.left: pasteCode.right
-      anchors.right: parent.right
-      anchors.verticalCenter: parent.verticalCenter
-      margin-left: 10
-      color: $textDim
 
 UIWidget
   anchors.fill: parent

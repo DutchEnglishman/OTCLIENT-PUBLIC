@@ -9,11 +9,8 @@ local BAR_SIZE = 1000
 local TRACK_WIDTH = 130 -- inside the track's 1 px padding, see fishing.otui
 -- The bar sits above the whirlpool (FishingBar's margin-top in fishing.otui). A whirlpool on the
 -- top row of the screen leaves no room there, so the bar moves under it instead: attached to the
--- tile below, BELOW_MARGIN px down. TOP_ROOM keeps it clear of the health and mana bars drawn
--- over the top of the map. FLIP_CHECK_MS waits for the map to have placed the bar once.
+-- tile below, BELOW_MARGIN px down (placement()).
 local BELOW_MARGIN = 4
-local TOP_ROOM = 24
-local FLIP_CHECK_MS = 50
 
 local current = nil
 local swallowRelease = false
@@ -58,28 +55,30 @@ local function close()
   current = nil
 end
 
--- Above the whirlpool would be off the top of the map: move the bar under it, once.
-local function keepOnScreen()
-  if current.flipped or g_clock.millis() - current.startedAt < FLIP_CHECK_MS then
-    return
+-- Above the whirlpool would be off the top of the map: then the bar is attached to the
+-- tile BELOW the whirlpool instead, BELOW_MARGIN px down. Decided before the bar is attached:
+-- detaching an attached widget destroys it in this client (16 Dec 2026), so it cannot be
+-- moved afterwards. By map rows: the bar sits 36 px above its tile, so in the top two visible
+-- rows it would be cut off.
+local function placement(position)
+  local camera = mapPanel.getCameraPosition and mapPanel:getCameraPosition()
+  local dimension = mapPanel.getVisibleDimension and mapPanel:getVisibleDimension()
+  if camera and dimension and camera.z == position.z then
+    local topRow = camera.y - math.floor(dimension.height / 2)
+    if position.y - topRow <= 1 then
+      local below = g_map.getTile({x = position.x, y = position.y + 1, z = position.z})
+      if below then
+        return below, BELOW_MARGIN
+      end
+    end
   end
-  current.flipped = true
-  if current.widget:getY() >= mapPanel:getY() + TOP_ROOM then
-    return
-  end
-  local below = g_map.getTile({x = current.position.x, y = current.position.y + 1, z = current.position.z})
-  if not below or not current.tile:detachWidget(current.widget) then
-    return
-  end
-  current.widget:setMarginTop(BELOW_MARGIN)
-  below:attachWidget(current.widget)
+  return g_map.getTile(position), nil
 end
 
 local function update()
   if not current or current.stopped then
     return
   end
-  keepOnScreen()
   local at, done = pointerPosition()
   current.pointer:setMarginLeft(toPixels(at))
   if done then
@@ -90,7 +89,7 @@ end
 
 local function show(data)
   close()
-  local tile = g_map.getTile({x = data.x, y = data.y, z = data.z})
+  local tile, marginTop = placement({x = data.x, y = data.y, z = data.z})
   if not tile then
     return
   end
@@ -109,6 +108,9 @@ local function show(data)
   end
   local pointer = widget:getChildById('pointer')
   pointer:raise()
+  if marginTop then
+    widget:setMarginTop(marginTop)
+  end
   tile:attachWidget(widget)
 
   current = {

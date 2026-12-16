@@ -406,17 +406,22 @@ end
 inventoryController = Controller:new()
 inventoryController:setUI('inventory', modules.game_interface.getMainRightPanel())
 
--- TSR (Dec 2026): no window background behind the equipment: only the slot
--- frames, the items, the boxes and the buttons are drawn, the rest is
--- see-through. Only hidden, so the window still catches clicks and drags.
-local function hideWindowBackground(window)
+-- TSR (Dec 2026): the equipment's window background follows the player's
+-- "Equipment opacity" slider (Settings > Interface > Appearance), not "Side
+-- panel opacity": 0 by default, so only the slot frames, the items, the boxes
+-- and the buttons are drawn and the rest is see-through. Marked so the side
+-- panel slider leaves it alone (client_options data_options.lua).
+local function setupWindowBackground(window)
+    local opacity = modules.client_options and modules.client_options.getEquipmentOpacity and
+        modules.client_options.getEquipmentOpacity() or 0
     for _, background in ipairs(window:recursiveGetChildrenByStyleName('PhantomMiniWindowBackground')) do
-        background:hide()
+        background.equipmentBackground = true
+        background:setOpacity(opacity)
     end
 end
 
 function inventoryController:onInit()
-    hideWindowBackground(inventoryController.ui)
+    setupWindowBackground(inventoryController.ui)
     refreshInventory_panel()
     local ui = getInventoryUi()
 

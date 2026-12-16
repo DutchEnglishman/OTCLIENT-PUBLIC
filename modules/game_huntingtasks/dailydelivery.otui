@@ -1,0 +1,309 @@
+// Kodiak Adams' daily delivery: the window, and the daily part of the Task Tracker
+// (dailydelivery.lua). The server is data/daily_delivery/ on OTSERV.
+
+// The green tick on a delivered item.
+DailyTick < UIWidget
+  size: 10 9
+  image-source: /game_huntingtasks/images/tick
+  phantom: true
+  focusable: false
+
+// Task Tracker -----------------------------------------------------------------
+
+// The heavy bar above the daily part: wider than the slot lines, dark with a light
+// line through the middle.
+DailyTrackerBar < UIWidget
+  height: 5
+  margin-top: 4
+  margin-left: -2
+  margin-right: -2
+  background-color: $separatorColor
+  phantom: true
+
+  UIWidget
+    height: 1
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 1
+    margin-right: 1
+    background-color: $borderLight
+    phantom: true
+
+// "Daily - Medium" / "Daily delivery", close under the bar.
+DailyTrackerHeader < Label
+  font: verdana-11px-monochrome
+  color: $textDim
+  height: 14
+  margin-top: 2
+  @onClick: modules.game_huntingtasks.openDaily()
+
+// One line under the header: "Delivery done" (green, with the tick) or
+// "Get one at Kodiak Adams".
+DailyTrackerStatus < UIWidget
+  height: 15
+  @onClick: modules.game_huntingtasks.openDaily()
+
+  Label
+    id: text
+    font: verdana-11px-monochrome
+    anchors.left: parent.left
+    anchors.top: parent.top
+    text-auto-resize: true
+    phantom: true
+
+  DailyTick
+    id: tick
+    anchors.left: text.right
+    anchors.top: text.top
+    margin-left: 3
+    margin-top: 3
+    visible: false
+
+// The five items of the open list, each with "have/need" under it.
+DailyTrackerItems < UIWidget
+  height: 46
+  @onClick: modules.game_huntingtasks.openDaily()
+  layout:
+    type: horizontalBox
+    spacing: 0
+
+DailyTrackerItem < UIWidget
+  // 31 wide, no gap: five fit the tracker (5 x 34 + 4 cut the fifth in half).
+  size: 31 46
+  phantom: true
+
+  Item
+    id: item
+    anchors.top: parent.top
+    anchors.left: parent.left
+    virtual: true
+    phantom: true
+
+  DailyTick
+    id: tick
+    anchors.right: item.right
+    anchors.bottom: item.bottom
+    margin-right: 1
+    margin-bottom: 1
+    visible: false
+
+  Label
+    id: count
+    font: small-9px
+    text-align: center
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: item.bottom
+    margin-top: 2
+    phantom: true
+
+// The window ---------------------------------------------------------------------
+
+DailyDifficultyButton < Button
+  height: 22
+  width: 104
+
+DailyCostLabel < Label
+  font: small-9px
+  text-align: center
+  color: $textDim
+
+DailyItemRow < UIWidget
+  height: 38
+  background-color: $panelFillDark
+  border-width: 1
+  border-color: $separatorColor
+
+  Item
+    id: item
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    virtual: true
+    phantom: true
+
+  DailyTick
+    id: tick
+    anchors.right: item.right
+    anchors.bottom: item.bottom
+    margin-right: 1
+    margin-bottom: 1
+    visible: false
+
+  Label
+    id: count
+    font: verdana-11px-rounded
+    color: $textColor
+    text-align: right
+    width: 62
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+
+  Label
+    id: name
+    font: verdana-11px-rounded
+    color: $textBright
+    anchors.left: item.right
+    anchors.right: count.left
+    anchors.top: parent.top
+    margin-left: 6
+    margin-top: 3
+
+  Label
+    id: sub
+    font: verdana-11px-monochrome
+    color: $textDim
+    anchors.left: name.left
+    anchors.right: name.right
+    anchors.top: name.bottom
+    margin-top: 1
+
+DailyDeliveryWindow < MainWindow
+  id: dailyDeliveryWindow
+  !text: tr('Kodiak Adams')
+  size: 360 410
+  @onEscape: modules.game_huntingtasks.hideDaily()
+
+  DailyDifficultyButton
+    id: diff_easy
+    !text: tr('Easy')
+    anchors.left: parent.left
+    anchors.top: parent.top
+    @onClick: modules.game_huntingtasks.onDifficulty('easy')
+
+  DailyDifficultyButton
+    id: diff_medium
+    !text: tr('Medium')
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: parent.top
+    @onClick: modules.game_huntingtasks.onDifficulty('medium')
+
+  DailyDifficultyButton
+    id: diff_hard
+    !text: tr('Hard')
+    anchors.right: parent.right
+    anchors.top: parent.top
+    @onClick: modules.game_huntingtasks.onDifficulty('hard')
+
+  DailyCostLabel
+    id: cost_easy
+    anchors.left: diff_easy.left
+    anchors.right: diff_easy.right
+    anchors.top: diff_easy.bottom
+    margin-top: 3
+
+  DailyCostLabel
+    id: cost_medium
+    anchors.left: diff_medium.left
+    anchors.right: diff_medium.right
+    anchors.top: diff_medium.bottom
+    margin-top: 3
+
+  DailyCostLabel
+    id: cost_hard
+    anchors.left: diff_hard.left
+    anchors.right: diff_hard.right
+    anchors.top: diff_hard.bottom
+    margin-top: 3
+
+  UIWidget
+    id: rows
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: cost_easy.bottom
+    margin-top: 8
+    height: 198
+    layout:
+      type: verticalBox
+      spacing: 2
+
+  // Shown in place of the rows when there is no open list.
+  Label
+    id: message
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: rows.top
+    margin-top: 40
+    text-align: center
+    text-wrap: true
+    text-auto-resize: true
+    color: $textColor
+
+  UIWidget
+    id: rewardBox
+    height: 42
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: rows.bottom
+    margin-top: 6
+    background-color: $panelFillDark
+    border-width: 1
+    border-color: $separatorColor
+
+    Label
+      id: title
+      !text: tr('Reward')
+      font: verdana-11px-monochrome
+      color: $textDim
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-left: 6
+      margin-top: 3
+
+    Label
+      id: value
+      font: verdana-11px-rounded
+      color: $textBright
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: title.bottom
+      margin-left: 6
+      margin-right: 6
+      margin-top: 2
+
+  Label
+    id: warning
+    !text: tr('Rerolling or switching gives a new list. Delivered items go back to your mailbox.')
+    font: verdana-11px-monochrome
+    color: $textDim
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: rewardBox.bottom
+    margin-top: 6
+    text-wrap: true
+    text-auto-resize: true
+
+  Button
+    id: rerollButton
+    width: 96
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    @onClick: modules.game_huntingtasks.onDailyAction('daily_reroll')
+
+  Button
+    id: cancelButton
+    !text: tr('Cancel')
+    width: 64
+    anchors.left: rerollButton.right
+    anchors.bottom: parent.bottom
+    margin-left: 6
+    @onClick: modules.game_huntingtasks.onDailyAction('daily_cancel')
+
+  Button
+    id: deliverButton
+    !text: tr('Deliver')
+    width: 76
+    anchors.right: closeButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 6
+    @onClick: modules.game_huntingtasks.onDailyAction('daily_deliver')
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    width: 56
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    @onClick: modules.game_huntingtasks.hideDaily()

@@ -18,8 +18,8 @@ HuntingTaskRow < UIWidget
   $focus:
     background-color: $selectionFill
 
-  Creature
-    id: creature
+  UIWidget
+    id: creatureBox
     size: 32 32
     anchors.left: parent.left
     anchors.verticalCenter: parent.verticalCenter
@@ -27,6 +27,15 @@ HuntingTaskRow < UIWidget
     border-width: 1
     border-color: $borderColor
     background-color: #00000066
+
+    // UICreature, not the Creature style: that style lays the grey panel_flat
+    // tile behind the picture. Sized by showCreature() in huntingtasks.lua.
+    UICreature
+      id: creature
+      size: 30 30
+      anchors.centerIn: parent
+      creature-center: true
+      phantom: true
 
   UIWidget
     id: pips
@@ -49,7 +58,7 @@ HuntingTaskRow < UIWidget
     id: name
     font: verdana-11px-rounded
     color: $textBright
-    anchors.left: creature.right
+    anchors.left: creatureBox.right
     anchors.right: pips.left
     anchors.top: parent.top
     margin-left: 6
@@ -103,6 +112,40 @@ HuntingTaskFact < UIWidget
     anchors.top: prev.bottom
     margin-top: 2
 
+// One monster of a group task: its picture with the name beside it (the grid
+// "creatures" under the runs, 4 to a row). Sized by showCreature() in huntingtasks.lua.
+HuntingTaskCreature < UIWidget
+  size: 104 62
+  phantom: true
+
+  UIWidget
+    id: creatureBox
+    size: 42 42
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: parent.top
+    border-width: 1
+    border-color: $borderColor
+    background-color: #00000066
+    phantom: true
+
+    UICreature
+      id: creature
+      size: 40 40
+      anchors.centerIn: parent
+      creature-center: true
+      phantom: true
+
+  Label
+    id: name
+    font: verdana-11px-monochrome
+    color: $textColor
+    text-align: center
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: creatureBox.bottom
+    margin-top: 2
+    phantom: true
+
 HuntingTaskRun < UIWidget
   background-color: $panelFillDark
   border-width: 1
@@ -135,7 +178,7 @@ HuntingTaskTab < Button
 HuntingTasksWindow < MainWindow
   id: huntingTasksWindow
   !text: tr('Hunting Tasks')
-  size: 760 482
+  size: 760 560
   @onEscape: modules.game_huntingtasks.hide()
 
   HuntingTaskTab
@@ -212,7 +255,7 @@ HuntingTasksWindow < MainWindow
     margin-top: 6
     margin-bottom: 6
     vertical-scrollbar: taskListScroll
-    background-color: $panelFill
+    background-color: $panelFillDark
     border-width: 1
     border-color: $separatorColor
     // The scrollbar is drawn over the list's right edge; the rows stop short of it.
@@ -248,8 +291,8 @@ HuntingTasksWindow < MainWindow
     border-color: $separatorColor
     padding: 10
 
-    Creature
-      id: creature
+    UIWidget
+      id: creatureBox
       size: 64 64
       anchors.left: parent.left
       anchors.top: parent.top
@@ -258,13 +301,22 @@ HuntingTasksWindow < MainWindow
       background-color: #00000066
       phantom: true
 
+      // UICreature, not the Creature style: that style lays the grey panel_flat
+      // tile behind the picture. Sized by showCreature() in huntingtasks.lua.
+      UICreature
+        id: creature
+        size: 62 62
+        anchors.centerIn: parent
+        creature-center: true
+        phantom: true
+
     Label
       id: name
       font: verdana-11px-rounded
       color: $textBright
-      anchors.left: creature.right
+      anchors.left: creatureBox.right
       anchors.right: parent.right
-      anchors.top: creature.top
+      anchors.top: creatureBox.top
       margin-left: 10
       margin-top: 8
 
@@ -278,10 +330,29 @@ HuntingTasksWindow < MainWindow
       text-wrap: true
       text-auto-resize: true
 
+    // The monsters of a group task (HuntingTaskCreature cells, 4 to a row), right
+    // under the title; hidden and 0 high for a single-monster task, so the boxes
+    // below move up. Height set in refreshDetail().
+    UIWidget
+      id: creatures
+      height: 0
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: creatureBox.bottom
+      margin-top: 8
+      visible: false
+      phantom: true
+      layout:
+        type: grid
+        cell-size: 104 62
+        cell-spacing: 2
+        num-columns: 4
+        flow: true
+
     HuntingTaskFact
       id: factKills
       anchors.left: parent.left
-      anchors.top: creature.bottom
+      anchors.top: creatures.bottom
       margin-top: 10
       width: 136
 
@@ -422,18 +493,27 @@ HuntingTrackerRow < UIWidget
   height: 30
   padding: 2 2
 
-  Creature
-    id: creature
+  UIWidget
+    id: creatureBox
     size: 26 26
     anchors.left: parent.left
     anchors.verticalCenter: parent.verticalCenter
     phantom: true
 
+    // UICreature, not the Creature style: that style lays the grey panel_flat
+    // tile behind the picture. Sized by showCreature() in huntingtasks.lua.
+    UICreature
+      id: creature
+      size: 26 26
+      anchors.centerIn: parent
+      creature-center: true
+      phantom: true
+
   Label
     id: name
     font: verdana-11px-monochrome
     color: $textBright
-    anchors.left: creature.right
+    anchors.left: creatureBox.right
     anchors.right: parent.right
     anchors.top: parent.top
     margin-left: 5
@@ -457,9 +537,24 @@ HuntingTrackerEmpty < Label
   color: $textMuted
   !text: tr('empty slot')
 
+// The thin line between two tracker slots: dark over light.
+HuntingTrackerLine < UIWidget
+  height: 2
+  background-color: $separatorColor
+  phantom: true
+
+  UIWidget
+    height: 1
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    background-color: $borderColor
+    phantom: true
+
 HuntingTasksTracker < MiniWindow
   id: huntingTasksTracker
-  height: 190
+  // Room for the 5 slots and Kodiak's daily part under them.
+  height: 290
   @onOpen: modules.game_huntingtasks.onTrackerOpen()
   @onClose: modules.game_huntingtasks.onTrackerClose()
   &save: true

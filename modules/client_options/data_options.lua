@@ -20,6 +20,18 @@ local function messageOffset(target, label)
     }
 end
 
+-- The opacity sliders live on Settings > Interface > Appearance (game_colors),
+-- which is built later and rebuilt on every profile switch; the label is found
+-- on whichever page has it, and that page sets it again when it is built.
+local function setSliderText(panels, id, text)
+    for _, panel in pairs(panels) do
+        local widget = panel.recursiveGetChildById and panel:recursiveGetChildById(id)
+        if widget then
+            widget:setText(text)
+        end
+    end
+end
+
 return {
     messageOffset_hotkeyLabel         = messageOffset('hotkeyLabel', 'Hotkey use'),
     messageOffset_lowCenterLabel      = messageOffset('lowCenterLabel', 'Warnings'),
@@ -289,26 +301,46 @@ return {
             -- exists in styles/graphics/effects.otui; the lookup would be nil.
         end
     },
-    -- Equipment, health, minimap and the main options panel, in percent; 60 is
-    -- the style's own opacity. setOption only stores option.value after the
-    -- action, so the opacity is worked out from value here rather than through
-    -- getSidePanelOpacity.
+    -- Health, minimap and the main options panel, in percent; 60 is the style's
+    -- own opacity. The equipment has its own slider below. setOption only stores
+    -- option.value after the action, so the opacity is worked out from value
+    -- here rather than through getSidePanelOpacity.
     sidePanelOpacity                  = {
         value = 60,
         action = function(value, options, controller, panels, extraWidgets)
             local backgrounds = g_ui.getRootWidget():recursiveGetChildrenByStyleName('PhantomMiniWindowBackground')
             for _, background in ipairs(backgrounds) do
-                background:setOpacity(value / 100)
+                if not background.equipmentBackground then
+                    background:setOpacity(value / 100)
+                end
             end
-            panels.graphicsPanel:recursiveGetChildById('sidePanelOpacity'):setText(tr('Side panel opacity: %d%%', value))
+            setSliderText(panels, 'sidePanelOpacity', tr('Side panel opacity: %d%%', value))
         end
     },
     sidePanelWindowOpacity            = {
         value = 100,
         action = function(value, options, controller, panels, extraWidgets)
             UIMiniWindow.setAllFramesOpacity(value)
-            panels.graphicsPanel:recursiveGetChildById('sidePanelWindowOpacity'):setText(tr(
-                'Side panel window opacity: %d%%', value))
+            setSliderText(panels, 'sidePanelWindowOpacity', tr('Side panel window opacity: %d%%', value))
+        end
+    },
+    -- TSR (Dec 2026): the equipment panel, in percent: its window background
+    -- (game_inventory) and the inside of the 10 slots (EquipmentSlotFill,
+    -- data/styles/10-items.otui). 0 is the see-through look; the items, the
+    -- empty-slot pictures and the rarity frames are drawn over it at full strength.
+    equipmentOpacity                  = {
+        value = 0,
+        action = function(value, options, controller, panels, extraWidgets)
+            local root = g_ui.getRootWidget()
+            for _, fill in ipairs(root:recursiveGetChildrenByStyleName('EquipmentSlotFill')) do
+                fill:setOpacity(value / 100)
+            end
+            for _, background in ipairs(root:recursiveGetChildrenByStyleName('PhantomMiniWindowBackground')) do
+                if background.equipmentBackground then
+                    background:setOpacity(value / 100)
+                end
+            end
+            setSliderText(panels, 'equipmentOpacity', tr('Equipment opacity: %d%%', value))
         end
     },
     limitVisibleDimension             = {

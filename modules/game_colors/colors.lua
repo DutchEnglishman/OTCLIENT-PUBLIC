@@ -477,6 +477,8 @@ local optionPanel = nil
 local presetBox = nil
 local framesBlock = nil
 local extras = nil
+-- The Profiles block; up here because the profile code status (showStatus) is in it.
+local profilesBlock = nil
 local stepButtons = nil
 local rows = {}
 local settingAmounts = false
@@ -1057,6 +1059,38 @@ local function pinList()
     return list
 end
 
+-- Panel opacity: three client_options settings (shown on this page) that are
+-- also part of a profile and of the profile code. The profile keeps a copy; the
+-- live value stays in client_options, so it is read from there whenever a
+-- profile is saved (snapshot) and written back when one is loaded.
+local OPACITY_SLIDERS = {
+    { id = 'sidePanelOpacity', text = 'Side panel opacity: %d%%' },
+    { id = 'sidePanelWindowOpacity', text = 'Side panel window opacity: %d%%' },
+    { id = 'equipmentOpacity', text = 'Equipment opacity: %d%%' },
+}
+
+local function currentOpacity()
+    local values = {}
+    for _, slider in ipairs(OPACITY_SLIDERS) do
+        values[slider.id] = tonumber(modules.client_options.getOption(slider.id))
+    end
+    return values
+end
+
+-- Sets the sliders a profile (or a code) has. A profile saved before panel
+-- opacity was part of it has none: the current values stay.
+local function applyOpacity(values)
+    if type(values) ~= 'table' then
+        return
+    end
+    for _, slider in ipairs(OPACITY_SLIDERS) do
+        local value = tonumber(values[slider.id])
+        if value and value >= 0 and value <= 100 then
+            modules.client_options.setOption(slider.id, math.floor(value))
+        end
+    end
+end
+
 local function snapshot()
     local pins = {}
     for i, entry in ipairs(pinList()) do
@@ -1076,6 +1110,7 @@ local function snapshot()
         onlyColored = state.onlyColored,
         recent = copyList(state.recent),
         pins = pins,
+        opacity = currentOpacity(),
     }
 end
 
@@ -1318,18 +1353,19 @@ local function refreshAmounts()
     settingAmounts = false
 end
 
+-- The status next to the profile code buttons (Profiles block).
 local function showStatus(text, isError)
-    if not extras then
+    if not profilesBlock then
         return
     end
-    local status = extras.buttonsRow.status
+    local status = profilesBlock.codeRow.status
     status:setText(text)
     status:setColor(isError and '#FF8060' or g_ui.getVariable('textDim'))
     removeEvent(statusEvent)
     statusEvent = scheduleEvent(function()
         statusEvent = nil
-        if extras then
-            extras.buttonsRow.status:setText('')
+        if profilesBlock then
+            profilesBlock.codeRow.status:setText('')
         end
     end, 4000)
 end
@@ -1490,7 +1526,10 @@ end
 
 -- Sharing --------------------------------------------------------------------
 
--- TSRCOL1:A0A0A0-4080FF-...(one per SLOTS row):500-3000-10000-30000-60000
+-- The profile code:
+-- TSRCOL1:A0A0A0-4080FF-...(one per SLOTS row):500-3000-10000-30000-60000:60-100-0
+-- The last part is the panel opacity (OPACITY_SLIDERS order), added Dec 2026;
+-- a code without it (copied before that) still works and leaves opacity alone.
 function makeShareCode()
     local colors = {}
     for _, slot in ipairs(SLOTS) do
@@ -1500,15 +1539,22 @@ function makeShareCode()
     for i, price in ipairs(state.steps) do
         prices[i] = tostring(price)
     end
-    return SHARE_PREFIX .. ':' .. table.concat(colors, '-') .. ':' .. table.concat(prices, '-')
+    local opacity = {}
+    local values = currentOpacity()
+    for i, slider in ipairs(OPACITY_SLIDERS) do
+        opacity[i] = tostring(math.floor(values[slider.id] or 0))
+    end
+    return SHARE_PREFIX .. ':' .. table.concat(colors, '-') .. ':' .. table.concat(prices, '-') ..
+        ':' .. table.concat(opacity, '-')
 end
 
--- The colors (by SLOTS key) and prices in a code, or nil.
+-- The colors (by SLOTS key), prices and panel opacity (by option id, or nil
+-- for an older code) in a code, or nil.
 function readShareCode(code)
     if type(code) ~= 'string' then
         return nil
     end
-    local prefix, colorPart, pricePart = code:match('^%s*(%w+):([%x%-]+):([%d%-]+)%s*$')
+    local prefix, colorPart, pricePart, opacityPart = code:match('^%s*(%w+):([%x%-]+):([%d%-]+):?([%d%-]*)%s*$')
     if prefix ~= SHARE_PREFIX then
         return nil
     end
@@ -1533,23 +1579,40 @@ function readShareCode(code)
     if not steps then
         return nil
     end
-    return colors, steps
+    local opacity = nil
+    if opacityPart ~= '' then
+        opacity, i = {}, 0
+        for text in opacityPart:gmatch('[^%-]+') do
+            i = i + 1
+            local slider = OPACITY_SLIDERS[i]
+            local value = tonumber(text)
+            if not slider or not value or value > 100 then
+                return nil
+            end
+            opacity[slider.id] = value
+        end
+        if i ~= #OPACITY_SLIDERS then
+            return nil
+        end
+    end
+    return colors, steps, opacity
 end
 
 function copyCode()
     g_window.setClipboardText(makeShareCode())
-    showStatus(tr('Code copied.'))
+    showStatus(tr('Profile code copied.'))
 end
 
 function pasteCode()
-    local colors, steps = readShareCode(g_window.getClipboardText())
+    local colors, steps, opacity = readShareCode(g_window.getClipboardText())
     if not colors then
-        showStatus(tr('No color code on the clipboard.'), true)
+        showStatus(tr('No profile code copied.'), true)
         return
     end
     state.custom = colors
     state.set = 'custom'
     state.steps = steps
+    applyOpacity(opacity)
     pinsByClientId = nil
     if presetBox then
         presetBox:setCurrentOptionByData('custom', true)
@@ -1558,7 +1621,7 @@ function pasteCode()
     refreshAmounts()
     refreshRows()
     sendStepsSoon()
-    showStatus(tr('Code used: it is now your Custom set.'))
+    showStatus(tr('Profile code used.'))
 end
 
 -- Picker ---------------------------------------------------------------------
@@ -2354,7 +2417,19 @@ end
 
 -- Profiles ---------------------------------------------------------------------
 
-local profilesBlock = nil
+-- The Panel opacity block (ColorsOpacity). Built with the page and again on
+-- every rebuild, so each time the sliders are set to the stored value and their
+-- labels written here; dragging one goes through client_options.setOption like
+-- on any other Settings page.
+local function buildOpacity(list)
+    local block = g_ui.createWidget('ColorsOpacity', list)
+    for _, slider in ipairs(OPACITY_SLIDERS) do
+        local widget = block:recursiveGetChildById(slider.id)
+        local value = tonumber(modules.client_options.getOption(slider.id)) or 0
+        widget:setText(tr(slider.text, value))
+        widget.valueBar:setValue(value)
+    end
+end
 local profileStatusEvent = nil
 local rebuildPage
 
@@ -2395,6 +2470,7 @@ function switchProfile(name)
     profiles.active = name
     resetState()
     loadSettings(entry.settings or {})
+    applyOpacity((entry.settings or {}).opacity)
     pinsByClientId = nil
     saveSettings()
     if rebuildPage then
@@ -2450,6 +2526,7 @@ function deleteProfile()
     profiles.active = DEFAULT_PROFILE
     resetState()
     loadSettings(findProfile(DEFAULT_PROFILE).settings or {})
+    applyOpacity((findProfile(DEFAULT_PROFILE).settings or {}).opacity)
     pinsByClientId = nil
     saveSettings()
     rebuildPage()
@@ -2495,6 +2572,8 @@ function buildProfiles(list)
     profilesBlock.pickRow.deleteProfile:setEnabled(profiles.active ~= DEFAULT_PROFILE)
     profilesBlock.pickRow.deleteProfile.onClick = deleteProfile
     profilesBlock.nameRow.saveNew.onClick = newProfile
+    profilesBlock.codeRow.copyCode.onClick = copyCode
+    profilesBlock.codeRow.pasteCode.onClick = pasteCode
 
     local character = characterName()
     local tick = profilesBlock.characterRow.useForCharacter
@@ -2578,10 +2657,9 @@ local function buildRows(list)
     extras.namesRow.colorNames.onCheckChange = function(_, checked)
         setColorNames(checked)
     end
-    extras.buttonsRow.copyCode.onClick = copyCode
-    extras.buttonsRow.pasteCode.onClick = pasteCode
 
     buildProfiles(list)
+    buildOpacity(list)
 end
 
 rebuildPage = function()

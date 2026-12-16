@@ -29,6 +29,22 @@ local SHOP_BANK_BALANCE_OPCODE = 204
 -- no room for it.
 local SHOP_ITEM_INFO_OPCODE = 206
 
+-- The Buyback tab's list (OTSERV data/buyback/buyback.lua): JSON, sent when a
+-- buyback NPC's window opens and after every sale and buyback. Requests go back on
+-- the same opcode from npc_legacy_ui.lua.
+local BUYBACK_OPCODE = 121
+
+local function onBuyback(protocol, code, buffer)
+    if not (controllerNpcTrader:isLegacyMode() and setShopBuyback) then
+        return true
+    end
+    local ok, payload = pcall(json.decode, buffer)
+    if ok and type(payload) == 'table' and payload.action == 'buyback' then
+        setShopBuyback(payload)
+    end
+    return true
+end
+
 local function onShopItemInfo(protocol, code, buffer)
     if not (controllerNpcTrader:isLegacyMode() and setShopItemInfo) then
         return true
@@ -70,6 +86,7 @@ function controllerNpcTrader:onInit()
     ProtocolGame.registerExtendedOpcode(SHOP_CURRENCY_OPCODE, onShopCurrency)
     ProtocolGame.registerExtendedOpcode(SHOP_BANK_BALANCE_OPCODE, onShopBankBalance)
     ProtocolGame.registerExtendedOpcode(SHOP_ITEM_INFO_OPCODE, onShopItemInfo)
+    ProtocolGame.registerExtendedOpcode(BUYBACK_OPCODE, onBuyback)
 end
 
 function controllerNpcTrader:onGameStart()
@@ -145,6 +162,7 @@ function controllerNpcTrader:onTerminate()
     ProtocolGame.unregisterExtendedOpcode(SHOP_CURRENCY_OPCODE, onShopCurrency)
     ProtocolGame.unregisterExtendedOpcode(SHOP_BANK_BALANCE_OPCODE, onShopBankBalance)
     ProtocolGame.unregisterExtendedOpcode(SHOP_ITEM_INFO_OPCODE, onShopItemInfo)
+    ProtocolGame.unregisterExtendedOpcode(BUYBACK_OPCODE, onBuyback)
     if self:isLegacyMode() then
         self:legacy_terminate()
     else

@@ -1,6 +1,6 @@
 Module
   name: game_huntingtasks
-  description: Grizzly Adams' hunting task window and the Task Tracker mini-window
+  description: Grizzly Adams' hunting task window, Kodiak Adams' daily delivery and the Task Tracker mini-window
   author: Roel
   sandboxed: true
   autoload: true
@@ -8,6 +8,6 @@ Module
   dependencies:
     - game_interface
 
-  scripts: [ huntingtasks ]
+  scripts: [ huntingtasks, dailydelivery ]
   @onLoad: init()
   @onUnload: terminate()
