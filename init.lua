@@ -109,23 +109,13 @@ if ENABLE_SERVERS then
     -- @field useAuthenticator Whether the server asks for a two-factor token
     --
     Servers_init = {
-        ["95.216.205.57"] = {
+        ["test.shatteredrealms.net"] = {
             name = WORLD_NAME,
             port = 7171,
             protocol = 860,
             httpLogin = false,
             useAuthenticator = false
         }
-    }
-
-    -- The beta server (OTSERV-BETA). Both entries share this client's Tibia.dat/.spr, so
-    -- they only work side by side while the two servers run identical client data.
-    Servers_init["5.161.162.43"] = {
-        name = "Beta",
-        port = 7171,
-        protocol = 860,
-        httpLogin = false,
-        useAuthenticator = false
     }
 
     -- The local test server (OTSERV\local-test\start-server.bat). Dev build only
