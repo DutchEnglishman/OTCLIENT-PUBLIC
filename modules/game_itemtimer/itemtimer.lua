@@ -18,6 +18,15 @@ local snapshot = {}
 local snapshotAt = 0
 local applyEvent = nil
 
+-- Steady countdown (Mike, 20 Dec 2026). The server sends whole seconds, rounded
+-- down, about once a second, at a moment that has nothing to do with when it
+-- takes a second off the item. Restarting the item's clock from each message
+-- made the number on screen jump back a second now and then (9m34 -> 9m35 ->
+-- 9m34), even on a steady 30 ms connection. So each counting entry keeps one end
+-- time here, and a new message only moves it when it is more than DRIFT_MS off.
+local DRIFT_MS = 1500
+local endsAt = {} -- ref -> { at = g_clock.millis() end time, id = client id }
+
 local function clear(item)
     item:setCharges(0)
     item:setDecaying(false)
@@ -59,17 +68,34 @@ local function applyTo(item, entry, seconds, decaying, charges)
     -- the item is already decaying (src/client/item.cpp:444). A ring in a
     -- backpack is not counting down, so it gets the number without the clock.
     item:setDecaying(decaying)
-    item:setDurationTime(seconds)
+    if not decaying then
+        item:setDurationTime(seconds)
+        return
+    end
+
+    -- Counting down: the Item runs its own clock once set. setDurationTime
+    -- restarts that clock from "now", so only call it for a fresh Item (a rebuilt
+    -- widget shows 0) or when it is 2 seconds or more off; a 1 second difference
+    -- is only rounding and is left alone, so the seconds tick on steadily.
+    local shown = item:getDurationTime() or 0
+    if shown == 0 or math.abs(shown - seconds) >= 2 then
+        item:setDurationTime(seconds)
+    end
 end
 
 -- Only a decaying item has moved on since the snapshot landed; a static one --
 -- and a charge count -- still reads exactly what the server said.
-local function currentValue(entry, elapsed)
+local function currentValue(entry, elapsed, ref)
     if not entry then
         return nil, false, 0
     end
     if not entry.decaying then
         return entry.seconds, false, entry.charges
+    end
+    local kept = ref and endsAt[ref]
+    if kept then
+        local left = kept.at - g_clock.millis()
+        return math.max(0, math.ceil(left / 1000)), true, entry.charges
     end
     return entry.seconds - elapsed, true, entry.charges
 end
@@ -84,14 +110,15 @@ local function apply()
 
     for slot = InventorySlotFirst, InventorySlotLast do
         local entry = snapshot['i' .. slot]
-        applyTo(player:getInventoryItem(slot), entry, currentValue(entry, elapsed))
+        applyTo(player:getInventoryItem(slot), entry, currentValue(entry, elapsed, 'i' .. slot))
     end
 
     for containerId, container in pairs(g_game.getContainers()) do
         for index, item in ipairs(container:getItems()) do
             -- getItems is 1-based in Lua; the server counts slots from 0.
-            local entry = snapshot['c' .. containerId .. '.' .. (index - 1)]
-            applyTo(item, entry, currentValue(entry, elapsed))
+            local ref = 'c' .. containerId .. '.' .. (index - 1)
+            local entry = snapshot[ref]
+            applyTo(item, entry, currentValue(entry, elapsed, ref))
         end
     end
 end
@@ -148,6 +175,22 @@ local function onOpcode(protocol, opcode, buffer)
         end
     end
 
+    -- Keep or move each counting entry's end time. The server rounds down, so
+    -- the real time left is somewhere in [seconds, seconds + 1): take the middle.
+    local kept = {}
+    for ref, entry in pairs(snapshot) do
+        if entry.decaying and entry.seconds > 0 then
+            local guess = snapshotAt + entry.seconds * 1000 + 500
+            local old = endsAt[ref]
+            if old and old.id == entry.id and math.abs(old.at - guess) <= DRIFT_MS then
+                kept[ref] = old
+            else
+                kept[ref] = { at = guess, id = entry.id }
+            end
+        end
+    end
+    endsAt = kept
+
     apply()
 end
 
@@ -192,4 +235,5 @@ function terminate()
 
     snapshot = {}
     snapshotAt = 0
+    endsAt = {}
 end

@@ -1,0 +1,119 @@
+// The magnifier in the depot chest's header. Its id is in UIMiniWindow's
+// HEADER_BUTTONS (corelib/ui/uiminiwindow.lua), which lines it up with the
+// window's other header buttons.
+DepotSearchHeaderButton < UIButton
+  id: searchButton
+  size: 12 12
+  image-source: /game_shop/images/search
+  image-color: #9d9d9d
+  !tooltip: tr('Search depot')
+
+  $hover:
+    image-color: #ffffff
+
+  $pressed:
+    image-color: #dfdfdf
+
+DepotSearchRow < Panel
+  phantom: false
+  height: 38
+  image-source: /images/ui/button
+  image-color: #ababab
+  image-clip: 0 0 22 23
+  image-border: 3
+
+  $hover:
+    image-color: #dfdfdf
+
+  UIItem
+    id: sprite
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3
+    size: 32 32
+    virtual: true
+    phantom: true
+
+  Label
+    id: name
+    phantom: true
+    anchors.top: parent.top
+    anchors.left: sprite.right
+    anchors.right: takeButton.left
+    margin-top: 4
+    margin-left: 6
+    margin-right: 4
+    text-auto-resize: false
+    color: $textBright
+
+  Label
+    id: location
+    phantom: true
+    anchors.top: name.bottom
+    anchors.left: name.left
+    anchors.right: name.right
+    margin-top: 2
+    text-auto-resize: false
+    color: #9d9d9d
+
+  Button
+    id: takeButton
+    !text: tr('Take')
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    width: 50
+    height: 20
+
+MainWindow
+  id: depotSearchWindow
+  !text: tr('Depot Search')
+  size: 360 420
+
+  TextEdit
+    id: searchEdit
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 20
+    // The server cuts a query at 40, and drops an answer that does not echo
+    // the query typed.
+    max-length: 40
+
+  Label
+    id: status
+    anchors.top: searchEdit.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    text-auto-resize: false
+    color: $textBright
+
+  ScrollablePanel
+    id: results
+    anchors.top: status.bottom
+    anchors.left: parent.left
+    anchors.right: resultsScrollBar.left
+    anchors.bottom: closeButton.top
+    margin-top: 4
+    margin-right: 4
+    margin-bottom: 6
+    vertical-scrollbar: resultsScrollBar
+    layout:
+      type: verticalBox
+      spacing: 2
+
+  VerticalScrollBar
+    id: resultsScrollBar
+    anchors.top: results.top
+    anchors.bottom: results.bottom
+    anchors.right: parent.right
+    step: 40
+    pixels-scroll: true
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 60

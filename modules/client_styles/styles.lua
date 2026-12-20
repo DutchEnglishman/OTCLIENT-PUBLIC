@@ -9,6 +9,18 @@ local resourceLoaders = {
 function init()
     local device = g_platform.getDevice()
     importResources("styles", "otui", device)
+
+    -- Fonts, particles and cursors make textures, and a module reload (the live
+    -- Classic look switch, game_colors) runs off the render thread, where loading
+    -- a particle crashed the client in the graphics driver (17 Dec 2026). They are
+    -- the same in every skin, so they load once, at start; a reload only imports
+    -- the styles again. The flag lives in the real global table, which a reload
+    -- of this sandboxed module does not reset.
+    if _G.TSR_STYLES_RESOURCES_LOADED then
+        return
+    end
+    _G.TSR_STYLES_RESOURCES_LOADED = true
+
     importResources("fonts/otfont", "otfont", device)
     importResources("fonts//ttf", "ttf", device)
     importResources("fonts/ttf", "otf", device)

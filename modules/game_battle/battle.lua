@@ -1988,16 +1988,10 @@ function toggleFilterPanel() -- Switching modes of filter panel (hide/show)
     end
 end
 
-function attackNext(previous)
-    local foundTarget = false
-    local firstElement = nil
-    local lastElement = nil
-    local prevElement = nil
-    local nextElement = nil
-
+local function getMainBattlePanel()
     local mainInstance = BattleListManager.instances[0]
     if not mainInstance or not mainInstance.panel then
-        return
+        return nil
     end
 
     -- With the battle window closed the creature events are disconnected
@@ -2006,6 +2000,39 @@ function attackNext(previous)
     if not eventsConnected then
         mainInstance:checkCreatures()
     end
+    return mainInstance.panel
+end
+
+-- g_game.attack on the creature already attacked cancels the attack, so the
+-- first creature is attacked only when it is not the target already.
+function attackFirst()
+    local panel = getMainBattlePanel()
+    if not panel then
+        return false
+    end
+
+    for _, battleButton in ipairs(panel:getChildren()) do
+        if battleButton:isExplicitlyVisible() and battleButton.creature then
+            if g_game.getAttackingCreature() ~= battleButton.creature then
+                g_game.attack(battleButton.creature)
+            end
+            return true
+        end
+    end
+    return false
+end
+
+function attackNext(previous)
+    local foundTarget = false
+    local firstElement = nil
+    local lastElement = nil
+    local prevElement = nil
+    local nextElement = nil
+
+    local panel = getMainBattlePanel()
+    if not panel then
+        return
+    end
 
     -- The game's own target, not battleButton.isTarget: onAttack only sets that
     -- flag while the battle window is open, so with it closed every press found
@@ -2013,7 +2040,7 @@ function attackNext(previous)
     local attacking = g_game.getAttackingCreature()
     local targetId = attacking and attacking:getId()
 
-    for _, battleButton in ipairs(mainInstance.panel:getChildren()) do
+    for _, battleButton in ipairs(panel:getChildren()) do
         if battleButton:isExplicitlyVisible() and battleButton.creature then
             if not firstElement then
                 firstElement = battleButton

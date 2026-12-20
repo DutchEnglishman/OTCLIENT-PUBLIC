@@ -140,7 +140,7 @@ end
 -- windows two, the cyclopedia three. The gaps the style shipped were uneven too (1, 7, 2,
 -- 2, 2 px), so nothing in the row lined up with anything else in it.
 local HEADER_BUTTONS = {
-    'closeButton', 'minimizeButton', 'upButton', 'toggleFilterButton',
+    'closeButton', 'minimizeButton', 'upButton', 'searchButton', 'toggleFilterButton',
     'contextMenuButton', 'newWindowButton', 'lockButton'
 }
 local HEADER_BUTTON_GAP = 2     -- between two buttons

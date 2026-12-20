@@ -2421,6 +2421,172 @@ end
 -- every rebuild, so each time the sliders are set to the stored value and their
 -- labels written here; dragging one goes through client_options.setOption like
 -- on any other Settings page.
+-- Classic look, switched live (Mike, 17 Dec 2026). Ticking or unticking the box
+-- switches at once, as a preview; Settings opens again on this page afterwards,
+-- and Ok keeps it. The switch: the oak folder leaves (or rejoins) the search path,
+-- the picture cache is emptied and every UI module is reloaded, so styles and
+-- windows are built again in the other look while the player stays logged in.
+-- A loading card covers the game window meanwhile, drawn in the look being
+-- loaded; it is raised after every module so nothing a reload adds lands on top.
+-- The reload itself runs from the real global table (setfenv), not from this
+-- module, which the reload unloads halfway; _G.TSR_CLASSIC_SWITCH tells the next
+-- load of this module to open Settings again and take the card away.
+local COVER_ID = 'classicLookCover'
+
+local function buildCover(classic)
+    local old = rootWidget:getChildById(COVER_ID)
+    if old then
+        old:destroy()
+    end
+    local mapPanel = modules.game_interface and modules.game_interface.getMapPanel and
+        modules.game_interface.getMapPanel()
+    local cover = g_ui.createWidget('UIWidget', rootWidget)
+    cover:setId(COVER_ID)
+    cover:setPhantom(false)
+    if mapPanel and mapPanel:isVisible() then
+        cover:setRect(mapPanel:getRect())
+    else
+        cover:fill('parent')
+    end
+    -- The look's own wall, darkened, with its window frame in the middle.
+    cover:setImageSource('/images/ui/background')
+    cover:setImageRepeated(true)
+    local shade = g_ui.createWidget('UIWidget', cover)
+    shade:fill('parent')
+    shade:setBackgroundColor('#000000a0')
+    shade:setPhantom(true)
+    -- 200 wide, no wider than either look's window picture (oak 200, classic 256):
+    -- wider, the client repeats the picture's middle and its frame edge showed as
+    -- a vertical line in the card (18 Dec). Border 6 = the oak frame's thickness.
+    local card = g_ui.createWidget('UIWidget', cover)
+    card:setSize({ width = 200, height = 60 })
+    card:addAnchor(AnchorHorizontalCenter, 'parent', AnchorHorizontalCenter)
+    card:addAnchor(AnchorVerticalCenter, 'parent', AnchorVerticalCenter)
+    card:setImageSource('/images/ui/window')
+    card:setImageBorder(6)
+    card:setPhantom(true)
+    -- The title sits in the window's title bar (oak rows 6-24, classic 2-21).
+    local title = g_ui.createWidget('Label', card)
+    title:setText(classic and tr('Loading classic appearance') or tr('Loading oak appearance'))
+    title:setFont('verdana-11px-rounded')
+    title:setColor('#f0e6c8')
+    title:setTextAlign(AlignCenter)
+    title:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+    title:addAnchor(AnchorRight, 'parent', AnchorRight)
+    title:addAnchor(AnchorTop, 'parent', AnchorTop)
+    title:setMarginTop(classic and 5 or 8)
+    local sub = g_ui.createWidget('Label', card)
+    sub:setText(tr('The Shattered Realms'))
+    sub:setColor('#a0a0a0')
+    sub:setTextAlign(AlignCenter)
+    sub:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+    sub:addAnchor(AnchorRight, 'parent', AnchorRight)
+    sub:addAnchor(AnchorTop, 'parent', AnchorTop)
+    sub:setMarginTop(31)
+    cover:raise()
+    return cover
+end
+
+-- ModuleManager::reloadModules, step by step so the card can be raised after
+-- every module: unload what can unload (up to 10 passes, for dependencies), then
+-- load it all again in order.
+local reloadUi = setfenv(function()
+    local toLoad = {}
+    for _ = 1, 10 do
+        for _, module in ipairs(g_modules.getModules()) do
+            if module:isLoaded() and module:canUnload() then
+                module:unload()
+                table.insert(toLoad, 1, module)
+            end
+        end
+    end
+    -- All in one go, as ModuleManager::reloadModules does. Loading one module per
+    -- tick (so a loading spinner could turn) crashed the client on 18 Dec: it drew a
+    -- frame with the game modules half loaded (Client::draw, access violation).
+    for _, module in ipairs(toLoad) do
+        module:load()
+        local cover = rootWidget:getChildById('classicLookCover')
+        if cover then
+            cover:raise()
+        end
+    end
+end, _G)
+
+-- Each look's standard panel opacity (Mike, 18 Dec 2026): classic 100, oak 60, all
+-- three sliders, set when the look is switched; the player can move them afterwards.
+local function setStandardOpacity(classic)
+    local standard = classic and 100 or 60
+    for _, slider in ipairs(OPACITY_SLIDERS) do
+        modules.client_options.setOption(slider.id, standard)
+    end
+end
+
+-- Switches the look live, in game too (the map's removal during the reload is made
+-- safe in TSRclient's C++: Client::draw and UIMap, 18 Dec 2026).
+function switchClassicLook(classic)
+    setStandardOpacity(classic)
+    -- The same path init.lua mounts, so removeSearchPath finds it.
+    local skinPath = g_resources.getWorkDir() .. 'data/skins/oak'
+    if classic then
+        g_resources.removeSearchPath(skinPath)
+    else
+        g_resources.addSearchPath(skinPath, true)
+    end
+    buildCover(classic)
+    _G.TSR_CLASSIC_SWITCH = { reopenSettings = true }
+    -- The client draws on its own thread while this runs. Unloading game_interface
+    -- destroys the map (and its light view) and clearCache frees pictures, so with the
+    -- map still being drawn the client crashed now and then (18 Dec: LightView in the
+    -- draw, Client::draw). So the map stops drawing first -- the card covers it anyway --
+    -- and the pictures and modules go only after a few frames without it.
+    local mapPanel = modules.game_interface and modules.game_interface.getMapPanel and
+        modules.game_interface.getMapPanel()
+    if mapPanel then
+        mapPanel:setDrawLights(false)
+        mapPanel:setVisible(false)
+    end
+    scheduleEvent(function()
+        g_textures.clearCache()
+        reloadUi()
+    end, 200)
+end
+
+-- Called at the end of init(): after a switch, Settings opens on this page again
+-- and the card fades out.
+local function finishClassicSwitch()
+    local pending = _G.TSR_CLASSIC_SWITCH
+    if not pending then
+        return
+    end
+    _G.TSR_CLASSIC_SWITCH = nil
+    local function finish()
+        if pending.reopenSettings then
+            modules.client_options.openOptionsCategory('Interface', 'Appearance')
+        end
+        local cover = rootWidget:getChildById(COVER_ID)
+        if not cover then
+            return
+        end
+        cover:raise()
+        local steps = 6
+        local function fade()
+            local c = rootWidget:getChildById(COVER_ID)
+            if not c then
+                return
+            end
+            steps = steps - 1
+            if steps <= 0 then
+                c:destroy()
+                return
+            end
+            c:setOpacity(steps / 6)
+            scheduleEvent(fade, 30)
+        end
+        scheduleEvent(fade, 150)
+    end
+    scheduleEvent(finish, 100)
+end
+
 local function buildOpacity(list)
     local block = g_ui.createWidget('ColorsOpacity', list)
     for _, slider in ipairs(OPACITY_SLIDERS) do
@@ -2428,6 +2594,25 @@ local function buildOpacity(list)
         local value = tonumber(modules.client_options.getOption(slider.id)) or 0
         widget:setText(tr(slider.text, value))
         widget.valueBar:setValue(value)
+    end
+
+    -- Classic look: saved for init.lua, which picks the skin at every start, and
+    -- switched live as well: the oak folder leaves (or rejoins) the search path,
+    -- the picture cache is emptied and every UI module is reloaded, the way a
+    -- language change reloads them, so styles and windows are built again in the
+    -- new look while the player stays logged in. A restart always gives the clean
+    -- look if a window did not rebuild. Turning it on makes the panels solid, the
+    -- classic standard; the player can move the sliders again afterwards.
+    local classic = block:recursiveGetChildById('classicLook')
+    classic:setChecked(g_settings.getBoolean('classicLook'))
+    classic.onCheckChange = function(_, checked)
+        if checked == g_settings.getBoolean('classicLook') then
+            return
+        end
+        g_settings.set('classicLook', checked)
+        g_settings.save()
+        -- Switched at once, in game too; Settings opens again on this page.
+        switchClassicLook(checked)
     end
 end
 local profileStatusEvent = nil
@@ -2730,6 +2915,7 @@ function init()
         sendSteps()
         refreshFramesSoon()
     end
+    finishClassicSwitch()
 end
 
 function terminate()

@@ -8,6 +8,7 @@ HOTKEY_ACTION_TOGGLE_WASD = 1
 HOTKEY_ACTION_ATTACK_NEXT = 2
 HOTKEY_ACTION_ATTACK_PREV = 3
 HOTKEY_ACTION_TOGGLE_CHASE = 4
+HOTKEY_ACTION_ATTACK_FIRST = 5
 
 HotkeyActions = {{
     id = HOTKEY_ACTION_TOGGLE_WASD,
@@ -18,6 +19,9 @@ HotkeyActions = {{
 }, {
     id = HOTKEY_ACTION_ATTACK_PREV,
     text = tr('Attack previous creature in battle list')
+}, {
+    id = HOTKEY_ACTION_ATTACK_FIRST,
+    text = tr('Attack First Target From Battle List')
 }, {
     id = HOTKEY_ACTION_TOGGLE_CHASE,
     text = tr('Toggle chase mode')
@@ -1065,6 +1069,8 @@ function doKeyCombo(keyCombo)
             modules.game_battle.attackNext()
         elseif hotKey.action == HOTKEY_ACTION_ATTACK_PREV then
             modules.game_battle.attackNext(true)
+        elseif hotKey.action == HOTKEY_ACTION_ATTACK_FIRST then
+            modules.game_battle.attackFirst()
         elseif hotKey.action == HOTKEY_ACTION_TOGGLE_CHASE then
             toggleChaseMode()
         end

@@ -211,8 +211,14 @@ g_configs.loadSettings('/config.otml')
 -- stock is edited. nil = the stock look. A change needs a restart: images resolve
 -- lazily, but styles are parsed once when client_styles loads.
 -- 'oak' is the dark wood-and-iron look (tools/skin-generators/make_oak.ps1), the only
--- skin; nil gives the stock Tibia look.
+-- skin; nil gives the stock Tibia look. A player who ticked "Classic look" (Options >
+-- Interface > Appearance, game_colors) gets the stock look (Mike, 17 Dec 2026).
 local SKIN = 'oak'
+-- g_settings does not exist yet here (corelib makes it later), so the raw settings file.
+local classicLook = g_configs.getSettings():getValue('classicLook')
+if classicLook == 'true' or classicLook == true then
+    SKIN = nil
+end
 if SKIN then
     if not g_resources.addSearchPath(g_resources.getWorkDir() .. 'data/skins/' .. SKIN, true) then
         g_logger.error('Skin "' .. SKIN .. '" not found under data/skins/ -- using the stock look.')

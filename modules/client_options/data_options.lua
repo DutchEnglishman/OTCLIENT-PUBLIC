@@ -306,7 +306,9 @@ return {
     -- option.value after the action, so the opacity is worked out from value
     -- here rather than through getSidePanelOpacity.
     sidePanelOpacity                  = {
-        value = 60,
+        -- 100 in the classic look: no see-through panels as standard (Mike, 17 Dec 2026);
+        -- 60 in oak, as all three panel sliders (Mike, 18 Dec 2026).
+        value = g_settings.getBoolean('classicLook') and 100 or 60,
         action = function(value, options, controller, panels, extraWidgets)
             local backgrounds = g_ui.getRootWidget():recursiveGetChildrenByStyleName('PhantomMiniWindowBackground')
             for _, background in ipairs(backgrounds) do
@@ -318,7 +320,7 @@ return {
         end
     },
     sidePanelWindowOpacity            = {
-        value = 100,
+        value = g_settings.getBoolean('classicLook') and 100 or 60,
         action = function(value, options, controller, panels, extraWidgets)
             UIMiniWindow.setAllFramesOpacity(value)
             setSliderText(panels, 'sidePanelWindowOpacity', tr('Side panel window opacity: %d%%', value))
@@ -329,7 +331,7 @@ return {
     -- data/styles/10-items.otui). 0 is the see-through look; the items, the
     -- empty-slot pictures and the rarity frames are drawn over it at full strength.
     equipmentOpacity                  = {
-        value = 0,
+        value = g_settings.getBoolean('classicLook') and 100 or 60,
         action = function(value, options, controller, panels, extraWidgets)
             local root = g_ui.getRootWidget()
             for _, fill in ipairs(root:recursiveGetChildrenByStyleName('EquipmentSlotFill')) do

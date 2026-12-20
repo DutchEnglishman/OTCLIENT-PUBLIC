@@ -125,6 +125,9 @@ ActionBarSpecialActions = {{
     id = "attackPrevious",
     text = tr("Attack previous creature in battle list")
 }, {
+    id = "attackFirst",
+    text = tr("Attack First Target From Battle List")
+}, {
     id = "toggleChase",
     text = tr("Toggle chase mode")
 }}

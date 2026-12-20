@@ -115,7 +115,7 @@ HuntingTaskFact < UIWidget
 // One monster of a group task: its picture with the name beside it (the grid
 // "creatures" under the runs, 4 to a row). Sized by showCreature() in huntingtasks.lua.
 HuntingTaskCreature < UIWidget
-  size: 104 62
+  size: 98 62
   phantom: true
 
   UIWidget
@@ -344,7 +344,7 @@ HuntingTasksWindow < MainWindow
       phantom: true
       layout:
         type: grid
-        cell-size: 104 62
+        cell-size: 98 62
         cell-spacing: 2
         num-columns: 4
         flow: true

@@ -1,0 +1,10 @@
+Module
+  name: game_depotsearch
+  description: Search the depot chest by item name
+  author: Roel
+  website: None
+  sandboxed: true
+  autoload: true
+  scripts: [ depotsearch ]
+  @onLoad: init()
+  @onUnload: terminate()

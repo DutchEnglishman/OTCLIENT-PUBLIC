@@ -31,8 +31,78 @@ local function hideWindowBackground(window)
     end
 end
 
+-- TSR (17 Dec 2026, Mike): the background is back AROUND the bars, cut out where
+-- the two bars are, so the space around them follows the "Side panel opacity"
+-- slider while the inside of each bar always shows the map. The pieces use the
+-- same PhantomMiniWindowBackground style (so the slider finds them).
+--
+-- 20 Dec 2026: every piece is ANCHORED to the window, the health/mana rows or
+-- the bar ("total") itself, so the UI layout keeps them in place. They used to
+-- be placed by hand from the bars' coordinates, and when a bar moved a little
+-- after that, a 2 px strip of map showed under the health bar.
+local function makePiece(parent, anchors, size)
+    -- Made inside its parent (its style anchors to the parent: made loose, it
+    -- logged 'cannot create anchor, there is no parent widget'), then put behind
+    -- everything else in that parent.
+    local piece = g_ui.createWidget('PhantomMiniWindowBackground', parent)
+    piece:breakAnchors()
+    for _, a in ipairs(anchors) do
+        piece:addAnchor(a[1], a[2], a[3])
+        if a[4] then
+            if a[1] == AnchorTop then piece:setMarginTop(a[4])
+            elseif a[1] == AnchorBottom then piece:setMarginBottom(a[4]) end
+        end
+    end
+    if size then
+        piece:setSize(size)
+    end
+    parent:lowerChild(piece)
+    return piece
+end
+
+local function buildBarCutout(row)
+    -- Left and right of the bar (the full row height), and above and below it.
+    makePiece(row, { { AnchorLeft, 'parent', AnchorLeft }, { AnchorRight, 'total', AnchorLeft },
+        { AnchorTop, 'parent', AnchorTop }, { AnchorBottom, 'parent', AnchorBottom } })
+    makePiece(row, { { AnchorLeft, 'total', AnchorRight }, { AnchorRight, 'parent', AnchorRight },
+        { AnchorTop, 'parent', AnchorTop }, { AnchorBottom, 'parent', AnchorBottom } })
+    makePiece(row, { { AnchorLeft, 'total', AnchorLeft }, { AnchorRight, 'total', AnchorRight },
+        { AnchorTop, 'parent', AnchorTop }, { AnchorBottom, 'total', AnchorTop } })
+    makePiece(row, { { AnchorLeft, 'total', AnchorLeft }, { AnchorRight, 'total', AnchorRight },
+        { AnchorTop, 'total', AnchorBottom }, { AnchorBottom, 'parent', AnchorBottom } })
+    -- The bars have rounded ends (hitpoints/mana_bar_outline.png, 11 px high): in
+    -- each corner 3, 2 and 1 pixels on the top and bottom three rows lie outside
+    -- the outline. Without pieces there the map showed through while walking.
+    for dy, len in ipairs({ 3, 2, 1 }) do
+        local size = { width = len, height = 1 }
+        local m = dy - 1
+        makePiece(row, { { AnchorTop, 'total', AnchorTop, m }, { AnchorLeft, 'total', AnchorLeft } }, size)
+        makePiece(row, { { AnchorTop, 'total', AnchorTop, m }, { AnchorRight, 'total', AnchorRight } }, size)
+        makePiece(row, { { AnchorBottom, 'total', AnchorBottom, m }, { AnchorLeft, 'total', AnchorLeft } }, size)
+        makePiece(row, { { AnchorBottom, 'total', AnchorBottom, m }, { AnchorRight, 'total', AnchorRight } }, size)
+    end
+end
+
+local function buildCutout(window)
+    -- Window level, around the two rows: above, left and right margins, between
+    -- the rows and below.
+    makePiece(window, { { AnchorLeft, 'parent', AnchorLeft }, { AnchorRight, 'parent', AnchorRight },
+        { AnchorTop, 'parent', AnchorTop }, { AnchorBottom, 'health', AnchorTop } })
+    makePiece(window, { { AnchorLeft, 'parent', AnchorLeft }, { AnchorRight, 'health', AnchorLeft },
+        { AnchorTop, 'health', AnchorTop }, { AnchorBottom, 'parent', AnchorBottom } })
+    makePiece(window, { { AnchorLeft, 'health', AnchorRight }, { AnchorRight, 'parent', AnchorRight },
+        { AnchorTop, 'health', AnchorTop }, { AnchorBottom, 'parent', AnchorBottom } })
+    makePiece(window, { { AnchorLeft, 'health', AnchorLeft }, { AnchorRight, 'health', AnchorRight },
+        { AnchorTop, 'health', AnchorBottom }, { AnchorBottom, 'mana', AnchorTop } })
+    makePiece(window, { { AnchorLeft, 'health', AnchorLeft }, { AnchorRight, 'health', AnchorRight },
+        { AnchorTop, 'mana', AnchorBottom }, { AnchorBottom, 'parent', AnchorBottom } })
+    buildBarCutout(window.health)
+    buildBarCutout(window.mana)
+end
+
 function healthManaController:onInit()
     hideWindowBackground(healthManaController.ui)
+    buildCutout(healthManaController.ui)
 end
 
 function healthManaController:onTerminate()

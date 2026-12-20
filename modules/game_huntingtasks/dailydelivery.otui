@@ -265,7 +265,7 @@ DailyDeliveryWindow < MainWindow
 
   Label
     id: warning
-    !text: tr('Rerolling or switching gives a new list. Delivered items go back to your mailbox.')
+    !text: tr('Rerolling or switching gives a new list. Items you already delivered will be returned to your mailbox. Equipment comes back as it was until the server save, after that as a plain piece.')
     font: verdana-11px-monochrome
     color: $textDim
     anchors.left: parent.left

@@ -165,6 +165,13 @@ local function setPips(row, runs, maxRuns)
     end
 end
 
+-- 1400 -> "1,400".
+local function withCommas(n)
+    local s = tostring(n)
+    local result = s:reverse():gsub('(%d%d%d)', '%1,'):reverse()
+    return (result:gsub('^,', ''))
+end
+
 local function fillRun(widget, title, lines, status)
     widget:getChildById('title'):setText(title .. (status == 'done' and '  (done)' or ''))
     widget:getChildById('lines'):setText(#lines > 0 and ('- ' .. table.concat(lines, '\n- ')) or '-')
@@ -199,7 +206,14 @@ local function refreshDetail()
             cell:getChildById('name'):setText(name)
             cell:setTooltip(name)
         end
-        local rows = math.ceil(#list / 4)
+        -- As many columns as really fit (the grid wraps on its own); counting 4 made the
+        -- box too short when only 3 fit, so a third row (Spider, Bug) was cut off.
+        local columns = 4
+        local width = creatures:getWidth()
+        if width > 0 then
+            columns = math.max(1, math.floor((width + 2) / (98 + 2)))
+        end
+        local rows = math.ceil(#list / columns)
         creatures:setHeight(rows * 62 + (rows - 1) * 2)
     else
         creatures:setHeight(0)
@@ -222,9 +236,21 @@ local function refreshDetail()
             nextStage = tr('None, finished')
         end
         fact('factLevel', tr('Next stage'), nextStage)
+    end
+    -- Grizzly's tasks show no level box (the level is in the list on the left, Mike
+    -- 16 Dec 2026): Kills and Completed share the row. Bram's stage tasks keep it.
+    local factKills = detail:getChildById('factKills')
+    local factLevel = detail:getChildById('factLevel')
+    factLevel:setVisible(task.stages ~= nil)
+    if task.stages then
+        factLevel:setWidth(136)
+        factLevel:setMarginLeft(6)
+        factKills:setWidth(136)
     else
-        -- "Recommended level" did not fit in the box (cut to "Recommended le").
-        fact('factLevel', tr('Suggested level'), tostring(task.level))
+        factLevel:setWidth(0)
+        factLevel:setMarginLeft(0)
+        local width = detail:getPaddingRect().width
+        factKills:setWidth(width > 0 and math.floor((width - 6) / 2) or 205)
     end
     local runsText = string.format('%d / %d', math.min(task.runs, state.maxRuns), state.maxRuns)
     if task.runs > state.maxRuns then
@@ -261,6 +287,9 @@ local function refreshDetail()
             local lines = run == 1 and (task.reward or {}) or (later[run - 1] or {})
             local status = run <= task.runs and 'done' or (run == task.runs + 1 and 'current' or nil)
             local title = tr('Run %d', run)
+            if type(task.runKills) == 'table' and task.runKills[run] then
+                title = title .. ' - ' .. withCommas(task.runKills[run]) .. ' ' .. tr('kills')
+            end
             if repeating and run == state.maxRuns then
                 -- Past its last run Grizzly's task repeats for ever, for its own reward.
                 status = 'current'
@@ -447,7 +476,6 @@ local function refreshTracker(active, maxActive, npc)
     lastTracker = {active = active, maxActive = maxActive, npc = npc}
     local panel = tracker:getChildById('contentsPanel')
     panel:destroyChildren()
-    local doneText = tr('Done: report to %s', npcShortName(npc))
     local rowCount = 0
     -- A thin line between the slots (Dec 2026).
     local function line()
@@ -463,10 +491,11 @@ local function refreshTracker(active, maxActive, npc)
         local done = kills >= entry.required
         showCreature(row, entry.outfit)
         row:getChildById('name'):setText(entry.name)
-        row:getChildById('name'):setColor(done and COLOR_DONE or '#eef2f6')
+        row:getChildById('name'):setColor('#eef2f6')
         local bar = row:getChildById('bar')
         bar:setPercent(math.floor(100 * kills / math.max(entry.required, 1)))
-        bar:setText(done and doneText or string.format('%d / %d', kills, entry.required))
+        -- A finished task just shows its full count on a green bar, no text (Mike, 18 Dec).
+        bar:setText(string.format('%d / %d', kills, entry.required))
         bar:setBackgroundColor(done and COLOR_DONE or COLOR_CURRENT)
     end
     for _ = #(active or {}) + 1, maxActive or 5 do
@@ -592,7 +621,8 @@ end
 local function onGameStart()
     if not trackerButton then
         trackerButton = modules.game_mainpanel.addToggleButton('huntingTasksTrackerButton', tr('Task Tracker'),
-            '/images/options/button_taskboard', toggleTracker)
+            -- Its own picture (the oak one), so it looks the same in the classic look (Mike, 17 Dec 2026).
+            '/images/options/button_tasktracker', toggleTracker)
     end
     tracker:setupOnStart()
     trackerButton:setOn(tracker:isVisible())

@@ -63,6 +63,7 @@ Module
     - game_itemtooltip
     - game_itemshare
     - game_stackabledepot
+    - game_depotsearch
     - game_stackmarket
     - game_trainer
     - game_guild

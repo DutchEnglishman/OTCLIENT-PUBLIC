@@ -223,6 +223,8 @@ local function executeSpecialAction(specialActionId)
         modules.game_battle.attackNext()
     elseif specialActionId == "attackPrevious" then
         modules.game_battle.attackNext(true)
+    elseif specialActionId == "attackFirst" then
+        modules.game_battle.attackFirst()
     elseif specialActionId == "toggleChase" then
         modules.game_hotkeys.toggleChaseMode()
     end

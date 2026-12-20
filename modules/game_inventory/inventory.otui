@@ -84,6 +84,32 @@ PhantomMiniWindow
       $pressed !disabled:
         image-clip: 12 0 12 12
 
+    // Padlock: locks the equipment panel in place so it is not dragged away by
+    // accident (Mike, 17 Dec 2026). Wired in inventory.lua (setupInventoryLock).
+    UIButton
+      id: lockPanel
+      !tooltip: tr('Lock / unlock this panel')
+      size: 12 12
+      image-size: 14 14
+      image-source: /images/ui/miniwindow_buttons
+      image-clip: 98 0 14 14
+      // Top right, above the backpack, where the purse button would be (hidden on 860).
+      // Drawn at image-size 14 (classic shows the full 14 px, oak a 12 px picture), so it
+      // sits 2 px in from the backpack's right edge (Mike, 20 Dec 2026).
+      anchors.top: changeSize.top
+      anchors.right: backpack.right
+      margin-right: 2
+      $hover:
+        image-clip: 98 14 14 14
+      $pressed:
+        image-clip: 98 28 14 14
+      $on:
+        image-clip: 84 0 14 14
+      $on hover:
+        image-clip: 84 14 14 14
+      $on pressed:
+        image-clip: 84 28 14 14
+
     UIButton
       id: purseButton
       image-source: /images/inventory/purse
@@ -324,7 +350,8 @@ PhantomMiniWindow
       anchors.bottom: store.bottom
       margin-right: 4
       size: 20 20
-      image-source: /images/topbuttons/autoloot
+      // The classic picture in both looks (Mike, 17 Dec 2026): a name the oak skin does not shadow.
+      image-source: /images/topbuttons/loot_button
       @onClick: modules.game_autoloot.toggle()
 
     MainToggleButton
@@ -543,6 +570,29 @@ PhantomMiniWindow
 
       $pressed !disabled:
         image-clip: 12 0 12 12
+
+    // Padlock: locks the equipment panel in place so it is not dragged away by
+    // accident (Mike, 17 Dec 2026). Wired in inventory.lua (setupInventoryLock).
+    UIButton
+      id: lockPanel
+      !tooltip: tr('Lock / unlock this panel')
+      size: 12 12
+      image-size: 14 14
+      image-source: /images/ui/miniwindow_buttons
+      image-clip: 98 0 14 14
+      anchors.top: changeSize.bottom
+      anchors.left: changeSize.left
+      margin-top: 3
+      $hover:
+        image-clip: 98 14 14 14
+      $pressed:
+        image-clip: 98 28 14 14
+      $on:
+        image-clip: 84 0 14 14
+      $on hover:
+        image-clip: 84 14 14 14
+      $on pressed:
+        image-clip: 84 28 14 14
 
     UIWidget
       id: capacityAndTaskPoints

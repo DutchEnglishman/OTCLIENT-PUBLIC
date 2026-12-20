@@ -267,6 +267,20 @@ MainWindow
       checked: true
       @onCheckChange: modules.game_npctrade.onShowAllItemsChange()
 
+    // Buyback tab only (npc_legacy_ui.lua onTradeTypeChange): the list is kept until
+    // the server save (OTSERV data/buyback/buyback.lua).
+    Label
+      id: buybackInfo
+      anchors.top: searchText.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-left: 5
+      margin-right: 5
+      margin-top: 8
+      text-wrap: true
+      text-auto-resize: true
+      visible: false
+
   Button
     id: sellAllButton
     !text: tr('Sell All')

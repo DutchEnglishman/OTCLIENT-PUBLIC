@@ -52,6 +52,8 @@ local buybackTab = nil
 -- The NPC the Buyback tab belongs to, and the fee (percent) its prices include.
 local buybackNpc = nil
 local buybackFee = 20
+-- A buyback line's normal item tooltip is on screen (game_itemtooltip).
+local buybackTipShown = false
 local BUYBACK_OPCODE = 121
 local initialized = false
 
@@ -165,6 +167,13 @@ function controllerNpcTrader:legacy_show()
 end
 
 function controllerNpcTrader:legacy_hide()
+    if buybackTipShown then
+        buybackTipShown = false
+        local tooltip = modules.game_itemtooltip
+        if tooltip and tooltip.hideSharedTooltip then
+            tooltip.hideSharedTooltip()
+        end
+    end
     if npcWindow then
         npcWindow:hide()
     end
@@ -212,6 +221,10 @@ function onTradeTypeChange(radioTabs, selected, deselected)
     ignoreEquipped:setVisible(currentTradeType == SELL)
     showAllItems:setVisible(currentTradeType == SELL)
     sellAllButton:setVisible(currentTradeType == SELL)
+    local buybackInfo = npcWindow:recursiveGetChildById('buybackInfo')
+    if buybackInfo then
+        buybackInfo:setVisible(currentTradeType == BUYBACK)
+    end
 
     refreshTradeItems()
     refreshPlayerGoods()
@@ -515,7 +528,19 @@ function refreshItem(item)
     setupPanel:enable()
 end
 
+-- A buyback tooltip still up when its tile goes (refresh, tab change, closing).
+local function hideBuybackTip()
+    if buybackTipShown then
+        buybackTipShown = false
+        local tooltip = modules.game_itemtooltip
+        if tooltip and tooltip.hideSharedTooltip then
+            tooltip.hideSharedTooltip()
+        end
+    end
+end
+
 function refreshTradeItems()
+    hideBuybackTip()
     local layout = itemsPanel:getLayout()
     layout:disableUpdates()
 
@@ -550,8 +575,22 @@ function refreshTradeItems()
         itemWidget:setItem(item.ptr)
         if item.lineId then
             -- A bought-back item is not in the shop, so there is nothing to Look at;
-            -- its stats are in the tooltip the server sent with it.
-            if item.tip and item.tip ~= '' then
+            -- its stats are in the tooltip the server sent with it: the normal item
+            -- tooltip (game_itemtooltip) when the server sent its sections, else the
+            -- plain text.
+            local tooltip = modules.game_itemtooltip
+            if item.payload and item.payload ~= '' and tooltip and tooltip.showSharedTooltip then
+                -- The icon is phantom (NPCItemBox), so the whole tile is one hover.
+                connect(itemBox, { onHoverChange = function(widget, hovered)
+                    if hovered then
+                        buybackTipShown = true
+                        tooltip.showSharedTooltip(item.payload, item.clientId, item.count)
+                    elseif buybackTipShown then
+                        buybackTipShown = false
+                        tooltip.hideSharedTooltip()
+                    end
+                end })
+            elseif item.tip and item.tip ~= '' then
                 itemBox:setTooltip(item.tip)
             end
         else
@@ -698,6 +737,19 @@ function setShopBuyback(payload)
     end
     buybackNpc = payload.npc
     buybackFee = tonumber(payload.fee) or 20
+    -- The line under the search box: kept until the server save, and how full the
+    -- player's list is (all buyback NPCs together; the oldest goes when it is full).
+    local buybackInfo = npcWindow and npcWindow:recursiveGetChildById('buybackInfo')
+    if buybackInfo then
+        local used, max = tonumber(payload.used), tonumber(payload.max)
+        local text = tr('Buy back available until server save')
+        if used and max then
+            -- One part per line.
+            text = text .. '\n' .. used .. '/' .. max .. ' ' .. tr('items') .. '\n' ..
+                tr('Oldest items removed first when the list is full')
+        end
+        buybackInfo:setText(text)
+    end
     tradeItems[BUYBACK] = {}
     for _, line in ipairs(payload.lines or {}) do
         local item = Item.create(line.clientId, math.min(line.count, 100))
@@ -710,6 +762,8 @@ function setShopBuyback(payload)
             count = tonumber(line.count) or 1,
             lineId = line.id,
             tip = line.tip,
+            payload = line.payload,
+            clientId = line.clientId,
         })
     end
     setBuybackTabVisible(true)

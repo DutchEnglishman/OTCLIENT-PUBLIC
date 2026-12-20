@@ -442,7 +442,7 @@ ColorsProfiles < UIWidget
 // here instead of on Graphics, also saved in the profile and its code. The sliders
 // are the options window's own OptionScaleScroll, so dragging one calls setOption.
 ColorsOpacity < UIWidget
-  height: 92
+  height: 117
   margin-top: 6
 
   Label
@@ -498,6 +498,25 @@ ColorsOpacity < UIWidget
       !tooltip: tr('How solid the equipment panel is drawn: its background and the inside of the slots. 0%% is see-through; the items, empty-slot pictures and colored frames always show in full. Saved in the profile you are on.')
       &minimumScrollValue: 0
       &maximumScrollValue: 100
+
+  // Classic look (Mike, 17 Dec 2026): the stock grey stone Tibia look instead of
+  // the oak skin. Read by init.lua at start, so it needs a restart.
+  SmallReversedQtPanel
+    id: classicRow
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: equipmentRow.bottom
+    margin-top: 3
+    height: 22
+
+    QtCheckBox
+      id: classicLook
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      !text: tr('Classic look (old Tibia style)')
+      !tooltip: tr('The grey stone look of the old Tibia client instead of the dark wood. Turning it on also makes the panels solid (100%%); you can change the sliders after. The screen is rebuilt once when you switch.')
+      color: $textColor
 
 // The block under the rows: one switch and sharing.
 ColorsExtras < UIWidget

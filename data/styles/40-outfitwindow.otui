@@ -322,6 +322,7 @@ OutfitWindow < MainWindow
         id: creature
         anchors.centerIn: parent
         size: 64 64
+        creature-fit: true
         margin-top: 26
         margin-left: -16
       

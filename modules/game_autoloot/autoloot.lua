@@ -94,7 +94,7 @@ function AutoLoot.onGameStart()
     AutoLoot.button = modules.client_topmenu.addRightGameToggleButton(
         'autoLootButton',
         tr('Autoloot'),
-        '/images/topbuttons/autoloot',
+        '/images/topbuttons/loot_button', -- the classic picture in both looks (17 Dec 2026)
         toggle
     )
 

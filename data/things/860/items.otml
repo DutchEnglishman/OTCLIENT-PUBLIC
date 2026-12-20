@@ -19,3 +19,1552 @@ items
   27482
     // depot notice board, east wall, south half (server 28310)
     draw-with-tile: 0 1
+  // Items to add (20 Dec 2026): animation speed taken from the source GIFs (500 ms is the normal speed).
+  28165
+    ticks-per-frame: 100
+  28166
+    ticks-per-frame: 100
+  28167
+    ticks-per-frame: 100
+  28168
+    ticks-per-frame: 100
+  28169
+    ticks-per-frame: 100
+  28170
+    ticks-per-frame: 100
+  28171
+    ticks-per-frame: 100
+  28172
+    ticks-per-frame: 100
+  28173
+    ticks-per-frame: 100
+  28174
+    ticks-per-frame: 100
+  28175
+    ticks-per-frame: 100
+  28176
+    ticks-per-frame: 100
+  28177
+    ticks-per-frame: 100
+  28178
+    ticks-per-frame: 100
+  28179
+    ticks-per-frame: 100
+  28180
+    ticks-per-frame: 100
+  28181
+    ticks-per-frame: 100
+  28182
+    ticks-per-frame: 100
+  28183
+    ticks-per-frame: 100
+  28184
+    ticks-per-frame: 100
+  28185
+    ticks-per-frame: 100
+  28186
+    ticks-per-frame: 100
+  28187
+    ticks-per-frame: 100
+  28188
+    ticks-per-frame: 100
+  28189
+    ticks-per-frame: 100
+  28190
+    ticks-per-frame: 100
+  28191
+    ticks-per-frame: 100
+  28192
+    ticks-per-frame: 100
+  28193
+    ticks-per-frame: 100
+  28194
+    ticks-per-frame: 100
+  28195
+    ticks-per-frame: 100
+  28196
+    ticks-per-frame: 100
+  28197
+    ticks-per-frame: 100
+  28198
+    ticks-per-frame: 100
+  28199
+    ticks-per-frame: 100
+  28200
+    ticks-per-frame: 100
+  28201
+    ticks-per-frame: 100
+  28202
+    ticks-per-frame: 100
+  28203
+    ticks-per-frame: 100
+  28204
+    ticks-per-frame: 100
+  28205
+    ticks-per-frame: 100
+  28206
+    ticks-per-frame: 100
+  28207
+    ticks-per-frame: 100
+  28208
+    ticks-per-frame: 100
+  28209
+    ticks-per-frame: 100
+  28210
+    ticks-per-frame: 100
+  28211
+    ticks-per-frame: 100
+  28212
+    ticks-per-frame: 100
+  28213
+    ticks-per-frame: 100
+  28214
+    ticks-per-frame: 100
+  28215
+    ticks-per-frame: 100
+  28216
+    ticks-per-frame: 100
+  28217
+    ticks-per-frame: 100
+  28218
+    ticks-per-frame: 100
+  28219
+    ticks-per-frame: 100
+  28220
+    ticks-per-frame: 100
+  28221
+    ticks-per-frame: 100
+  28222
+    ticks-per-frame: 100
+  28223
+    ticks-per-frame: 100
+  28224
+    ticks-per-frame: 100
+  28225
+    ticks-per-frame: 100
+  28226
+    ticks-per-frame: 100
+  28227
+    ticks-per-frame: 100
+  28228
+    ticks-per-frame: 100
+  28229
+    ticks-per-frame: 100
+  28230
+    ticks-per-frame: 100
+  28231
+    ticks-per-frame: 100
+  28232
+    ticks-per-frame: 100
+  28233
+    ticks-per-frame: 100
+  28234
+    ticks-per-frame: 100
+  28235
+    ticks-per-frame: 100
+  28236
+    ticks-per-frame: 100
+  28237
+    ticks-per-frame: 100
+  28238
+    ticks-per-frame: 100
+  28239
+    ticks-per-frame: 100
+  28240
+    ticks-per-frame: 100
+  28241
+    ticks-per-frame: 100
+  28242
+    ticks-per-frame: 100
+  28243
+    ticks-per-frame: 100
+  28244
+    ticks-per-frame: 100
+  28245
+    ticks-per-frame: 100
+  28246
+    ticks-per-frame: 100
+  28247
+    ticks-per-frame: 100
+  28248
+    ticks-per-frame: 100
+  28249
+    ticks-per-frame: 100
+  28250
+    ticks-per-frame: 100
+  28251
+    ticks-per-frame: 100
+  28252
+    ticks-per-frame: 100
+  28253
+    ticks-per-frame: 100
+  28254
+    ticks-per-frame: 100
+  28255
+    ticks-per-frame: 100
+  28257
+    ticks-per-frame: 100
+  28258
+    ticks-per-frame: 100
+  28259
+    ticks-per-frame: 100
+  28260
+    ticks-per-frame: 100
+  28261
+    ticks-per-frame: 100
+  28262
+    ticks-per-frame: 100
+  28263
+    ticks-per-frame: 100
+  28264
+    ticks-per-frame: 100
+  28265
+    ticks-per-frame: 100
+  28266
+    ticks-per-frame: 100
+  28267
+    ticks-per-frame: 100
+  28268
+    ticks-per-frame: 100
+  28269
+    ticks-per-frame: 100
+  28270
+    ticks-per-frame: 100
+  28271
+    ticks-per-frame: 100
+  28272
+    ticks-per-frame: 100
+  28273
+    ticks-per-frame: 100
+  28274
+    ticks-per-frame: 100
+  28275
+    ticks-per-frame: 100
+  28276
+    ticks-per-frame: 100
+  28277
+    ticks-per-frame: 100
+  28278
+    ticks-per-frame: 100
+  28279
+    ticks-per-frame: 100
+  28280
+    ticks-per-frame: 100
+  28281
+    ticks-per-frame: 100
+  28282
+    ticks-per-frame: 100
+  28283
+    ticks-per-frame: 100
+  28284
+    ticks-per-frame: 100
+  28285
+    ticks-per-frame: 100
+  28286
+    ticks-per-frame: 100
+  28287
+    ticks-per-frame: 100
+  28288
+    ticks-per-frame: 100
+  28289
+    ticks-per-frame: 100
+  28290
+    ticks-per-frame: 100
+  28291
+    ticks-per-frame: 100
+  28292
+    ticks-per-frame: 100
+  28293
+    ticks-per-frame: 100
+  28294
+    ticks-per-frame: 100
+  28295
+    ticks-per-frame: 100
+  28296
+    ticks-per-frame: 100
+  28297
+    ticks-per-frame: 100
+  28298
+    ticks-per-frame: 100
+  28299
+    ticks-per-frame: 100
+  28300
+    ticks-per-frame: 100
+  28301
+    ticks-per-frame: 100
+  28302
+    ticks-per-frame: 100
+  28303
+    ticks-per-frame: 100
+  28304
+    ticks-per-frame: 100
+  28305
+    ticks-per-frame: 100
+  28306
+    ticks-per-frame: 100
+  28307
+    ticks-per-frame: 100
+  28308
+    ticks-per-frame: 100
+  28309
+    ticks-per-frame: 100
+  28310
+    ticks-per-frame: 100
+  28311
+    ticks-per-frame: 100
+  28312
+    ticks-per-frame: 100
+  28313
+    ticks-per-frame: 100
+  28314
+    ticks-per-frame: 100
+  28315
+    ticks-per-frame: 100
+  28316
+    ticks-per-frame: 100
+  28317
+    ticks-per-frame: 100
+  28318
+    ticks-per-frame: 100
+  28319
+    ticks-per-frame: 100
+  28320
+    ticks-per-frame: 100
+  28321
+    ticks-per-frame: 100
+  28322
+    ticks-per-frame: 100
+  28323
+    ticks-per-frame: 100
+  28324
+    ticks-per-frame: 100
+  28325
+    ticks-per-frame: 100
+  28326
+    ticks-per-frame: 100
+  28327
+    ticks-per-frame: 100
+  28328
+    ticks-per-frame: 100
+  28329
+    ticks-per-frame: 100
+  28330
+    ticks-per-frame: 100
+  28331
+    ticks-per-frame: 100
+  28332
+    ticks-per-frame: 100
+  28333
+    ticks-per-frame: 100
+  28334
+    ticks-per-frame: 100
+  28335
+    ticks-per-frame: 100
+  28336
+    ticks-per-frame: 100
+  28337
+    ticks-per-frame: 100
+  28338
+    ticks-per-frame: 100
+  28339
+    ticks-per-frame: 100
+  28340
+    ticks-per-frame: 100
+  28341
+    ticks-per-frame: 100
+  28342
+    ticks-per-frame: 100
+  28343
+    ticks-per-frame: 100
+  28344
+    ticks-per-frame: 100
+  28345
+    ticks-per-frame: 100
+  28346
+    ticks-per-frame: 100
+  28347
+    ticks-per-frame: 100
+  28348
+    ticks-per-frame: 100
+  28349
+    ticks-per-frame: 100
+  28350
+    ticks-per-frame: 100
+  28351
+    ticks-per-frame: 100
+  28352
+    ticks-per-frame: 100
+  28353
+    ticks-per-frame: 100
+  28354
+    ticks-per-frame: 100
+  28355
+    ticks-per-frame: 100
+  28356
+    ticks-per-frame: 100
+  28357
+    ticks-per-frame: 100
+  28358
+    ticks-per-frame: 100
+  28359
+    ticks-per-frame: 100
+  28360
+    ticks-per-frame: 100
+  28361
+    ticks-per-frame: 100
+  28362
+    ticks-per-frame: 100
+  28363
+    ticks-per-frame: 100
+  28364
+    ticks-per-frame: 100
+  28365
+    ticks-per-frame: 100
+  28366
+    ticks-per-frame: 100
+  28367
+    ticks-per-frame: 100
+  28368
+    ticks-per-frame: 100
+  28369
+    ticks-per-frame: 100
+  28370
+    ticks-per-frame: 100
+  28371
+    ticks-per-frame: 100
+  28372
+    ticks-per-frame: 100
+  28373
+    ticks-per-frame: 100
+  28374
+    ticks-per-frame: 100
+  28375
+    ticks-per-frame: 100
+  28376
+    ticks-per-frame: 100
+  28377
+    ticks-per-frame: 100
+  28378
+    ticks-per-frame: 100
+  28379
+    ticks-per-frame: 100
+  28380
+    ticks-per-frame: 100
+  28381
+    ticks-per-frame: 100
+  28382
+    ticks-per-frame: 100
+  28383
+    ticks-per-frame: 100
+  28384
+    ticks-per-frame: 100
+  28385
+    ticks-per-frame: 100
+  28386
+    ticks-per-frame: 100
+  28387
+    ticks-per-frame: 100
+  28388
+    ticks-per-frame: 100
+  28389
+    ticks-per-frame: 100
+  28390
+    ticks-per-frame: 100
+  28391
+    ticks-per-frame: 100
+  28392
+    ticks-per-frame: 100
+  28393
+    ticks-per-frame: 100
+  28394
+    ticks-per-frame: 100
+  28395
+    ticks-per-frame: 100
+  28396
+    ticks-per-frame: 100
+  28397
+    ticks-per-frame: 100
+  28398
+    ticks-per-frame: 100
+  28399
+    ticks-per-frame: 100
+  28400
+    ticks-per-frame: 100
+  28401
+    ticks-per-frame: 100
+  28402
+    ticks-per-frame: 100
+  28403
+    ticks-per-frame: 100
+  28404
+    ticks-per-frame: 100
+  28405
+    ticks-per-frame: 100
+  28406
+    ticks-per-frame: 200
+  28407
+    ticks-per-frame: 100
+  28408
+    ticks-per-frame: 100
+  28409
+    ticks-per-frame: 100
+  28410
+    ticks-per-frame: 100
+  28411
+    ticks-per-frame: 100
+  28412
+    ticks-per-frame: 100
+  28413
+    ticks-per-frame: 100
+  28414
+    ticks-per-frame: 100
+  28415
+    ticks-per-frame: 100
+  28416
+    ticks-per-frame: 100
+  28417
+    ticks-per-frame: 100
+  28418
+    ticks-per-frame: 100
+  28419
+    ticks-per-frame: 100
+  28420
+    ticks-per-frame: 100
+  28421
+    ticks-per-frame: 100
+  28422
+    ticks-per-frame: 100
+  28423
+    ticks-per-frame: 100
+  28424
+    ticks-per-frame: 100
+  28425
+    ticks-per-frame: 100
+  28426
+    ticks-per-frame: 100
+  28427
+    ticks-per-frame: 100
+  28428
+    ticks-per-frame: 100
+  28429
+    ticks-per-frame: 100
+  28430
+    ticks-per-frame: 100
+  28431
+    ticks-per-frame: 100
+  28432
+    ticks-per-frame: 100
+  28433
+    ticks-per-frame: 100
+  28434
+    ticks-per-frame: 100
+  28435
+    ticks-per-frame: 100
+  28436
+    ticks-per-frame: 100
+  28437
+    ticks-per-frame: 100
+  28438
+    ticks-per-frame: 100
+  28439
+    ticks-per-frame: 100
+  28440
+    ticks-per-frame: 100
+  28441
+    ticks-per-frame: 100
+  28442
+    ticks-per-frame: 100
+  28443
+    ticks-per-frame: 100
+  28444
+    ticks-per-frame: 100
+  28445
+    ticks-per-frame: 100
+  28446
+    ticks-per-frame: 100
+  28447
+    ticks-per-frame: 100
+  28448
+    ticks-per-frame: 100
+  28449
+    ticks-per-frame: 100
+  28450
+    ticks-per-frame: 100
+  28451
+    ticks-per-frame: 100
+  28452
+    ticks-per-frame: 100
+  28453
+    ticks-per-frame: 100
+  28454
+    ticks-per-frame: 100
+  28455
+    ticks-per-frame: 100
+  28456
+    ticks-per-frame: 100
+  28457
+    ticks-per-frame: 100
+  28458
+    ticks-per-frame: 100
+  28459
+    ticks-per-frame: 100
+  28460
+    ticks-per-frame: 100
+  28461
+    ticks-per-frame: 100
+  28462
+    ticks-per-frame: 100
+  28463
+    ticks-per-frame: 100
+  28464
+    ticks-per-frame: 100
+  28465
+    ticks-per-frame: 100
+  28466
+    ticks-per-frame: 100
+  28467
+    ticks-per-frame: 100
+  28468
+    ticks-per-frame: 100
+  28469
+    ticks-per-frame: 100
+  28470
+    ticks-per-frame: 100
+  28471
+    ticks-per-frame: 100
+  28472
+    ticks-per-frame: 100
+  28473
+    ticks-per-frame: 100
+  28474
+    ticks-per-frame: 100
+  28475
+    ticks-per-frame: 100
+  28476
+    ticks-per-frame: 100
+  28477
+    ticks-per-frame: 100
+  28478
+    ticks-per-frame: 100
+  28479
+    ticks-per-frame: 100
+  28480
+    ticks-per-frame: 100
+  28481
+    ticks-per-frame: 100
+  28482
+    ticks-per-frame: 100
+  28483
+    ticks-per-frame: 100
+  28484
+    ticks-per-frame: 100
+  28485
+    ticks-per-frame: 100
+  28486
+    ticks-per-frame: 100
+  28487
+    ticks-per-frame: 100
+  28488
+    ticks-per-frame: 100
+  28489
+    ticks-per-frame: 100
+  28490
+    ticks-per-frame: 100
+  28491
+    ticks-per-frame: 100
+  28492
+    ticks-per-frame: 100
+  28494
+    ticks-per-frame: 100
+  28495
+    ticks-per-frame: 100
+  28496
+    ticks-per-frame: 100
+  28497
+    ticks-per-frame: 100
+  28498
+    ticks-per-frame: 100
+  28499
+    ticks-per-frame: 200
+  28500
+    ticks-per-frame: 100
+  28501
+    ticks-per-frame: 100
+  28502
+    ticks-per-frame: 100
+  28503
+    ticks-per-frame: 100
+  28504
+    ticks-per-frame: 100
+  28505
+    ticks-per-frame: 100
+  28506
+    ticks-per-frame: 100
+  28507
+    ticks-per-frame: 100
+  28508
+    ticks-per-frame: 100
+  28509
+    ticks-per-frame: 100
+  28510
+    ticks-per-frame: 100
+  28511
+    ticks-per-frame: 100
+  28512
+    ticks-per-frame: 200
+  28513
+    ticks-per-frame: 200
+  28514
+    ticks-per-frame: 100
+  28515
+    ticks-per-frame: 100
+  28516
+    ticks-per-frame: 100
+  28517
+    ticks-per-frame: 100
+  28518
+    ticks-per-frame: 100
+  28519
+    ticks-per-frame: 100
+  28520
+    ticks-per-frame: 100
+  28521
+    ticks-per-frame: 100
+  28522
+    ticks-per-frame: 100
+  28523
+    ticks-per-frame: 100
+  28524
+    ticks-per-frame: 100
+  28525
+    ticks-per-frame: 100
+  28526
+    ticks-per-frame: 100
+  28527
+    ticks-per-frame: 100
+  28528
+    ticks-per-frame: 100
+  28529
+    ticks-per-frame: 100
+  28530
+    ticks-per-frame: 100
+  28531
+    ticks-per-frame: 100
+  28532
+    ticks-per-frame: 100
+  28533
+    ticks-per-frame: 100
+  28534
+    ticks-per-frame: 100
+  28535
+    ticks-per-frame: 100
+  28536
+    ticks-per-frame: 90
+  28537
+    ticks-per-frame: 90
+  28538
+    ticks-per-frame: 90
+  28539
+    ticks-per-frame: 90
+  28540
+    ticks-per-frame: 90
+  28541
+    ticks-per-frame: 90
+  28542
+    ticks-per-frame: 90
+  28543
+    ticks-per-frame: 90
+  28544
+    ticks-per-frame: 90
+  28545
+    ticks-per-frame: 90
+  28546
+    ticks-per-frame: 90
+  28547
+    ticks-per-frame: 90
+  28548
+    ticks-per-frame: 90
+  28549
+    ticks-per-frame: 90
+  28550
+    ticks-per-frame: 90
+  28551
+    ticks-per-frame: 90
+  28552
+    ticks-per-frame: 90
+  28553
+    ticks-per-frame: 90
+  28554
+    ticks-per-frame: 90
+  28555
+    ticks-per-frame: 90
+  28556
+    ticks-per-frame: 90
+  28557
+    ticks-per-frame: 90
+  28558
+    ticks-per-frame: 90
+  28559
+    ticks-per-frame: 90
+  28560
+    ticks-per-frame: 90
+  28561
+    ticks-per-frame: 90
+  28562
+    ticks-per-frame: 90
+  28563
+    ticks-per-frame: 90
+  28564
+    ticks-per-frame: 90
+  28565
+    ticks-per-frame: 90
+  28566
+    ticks-per-frame: 90
+  28567
+    ticks-per-frame: 90
+  28568
+    ticks-per-frame: 90
+  28569
+    ticks-per-frame: 90
+  28570
+    ticks-per-frame: 90
+  28571
+    ticks-per-frame: 90
+  28572
+    ticks-per-frame: 90
+  28573
+    ticks-per-frame: 90
+  28574
+    ticks-per-frame: 90
+  28575
+    ticks-per-frame: 90
+  28576
+    ticks-per-frame: 90
+  28577
+    ticks-per-frame: 90
+  28578
+    ticks-per-frame: 90
+  28579
+    ticks-per-frame: 90
+  28580
+    ticks-per-frame: 90
+  28581
+    ticks-per-frame: 90
+  28582
+    ticks-per-frame: 90
+  28583
+    ticks-per-frame: 90
+  28584
+    ticks-per-frame: 90
+  28585
+    ticks-per-frame: 90
+  28586
+    ticks-per-frame: 90
+  28587
+    ticks-per-frame: 90
+  28588
+    ticks-per-frame: 90
+  28590
+    ticks-per-frame: 100
+  28592
+    ticks-per-frame: 100
+  28594
+    ticks-per-frame: 100
+  28596
+    ticks-per-frame: 100
+  28598
+    ticks-per-frame: 100
+  28600
+    ticks-per-frame: 100
+  28602
+    ticks-per-frame: 100
+  28604
+    ticks-per-frame: 100
+  28606
+    ticks-per-frame: 100
+  28608
+    ticks-per-frame: 100
+  28610
+    ticks-per-frame: 100
+  28612
+    ticks-per-frame: 100
+  28614
+    ticks-per-frame: 100
+  28616
+    ticks-per-frame: 100
+  28618
+    ticks-per-frame: 100
+  28620
+    ticks-per-frame: 100
+  28622
+    ticks-per-frame: 100
+  28624
+    ticks-per-frame: 100
+  28626
+    ticks-per-frame: 100
+  28628
+    ticks-per-frame: 100
+  28630
+    ticks-per-frame: 100
+  28632
+    ticks-per-frame: 100
+  28634
+    ticks-per-frame: 100
+  28636
+    ticks-per-frame: 100
+  28638
+    ticks-per-frame: 100
+  28640
+    ticks-per-frame: 100
+  28642
+    ticks-per-frame: 100
+  28644
+    ticks-per-frame: 100
+  28646
+    ticks-per-frame: 100
+  28648
+    ticks-per-frame: 100
+  28650
+    ticks-per-frame: 100
+  28652
+    ticks-per-frame: 100
+  28654
+    ticks-per-frame: 100
+  28656
+    ticks-per-frame: 100
+  28658
+    ticks-per-frame: 100
+  28660
+    ticks-per-frame: 100
+  28662
+    ticks-per-frame: 100
+  28664
+    ticks-per-frame: 100
+  28666
+    ticks-per-frame: 100
+  28668
+    ticks-per-frame: 100
+  28670
+    ticks-per-frame: 100
+  28672
+    ticks-per-frame: 100
+  28674
+    ticks-per-frame: 100
+  28676
+    ticks-per-frame: 100
+  28678
+    ticks-per-frame: 100
+  28680
+    ticks-per-frame: 100
+  28682
+    ticks-per-frame: 100
+  28684
+    ticks-per-frame: 100
+  28686
+    ticks-per-frame: 100
+  28688
+    ticks-per-frame: 100
+  28690
+    ticks-per-frame: 100
+  28692
+    ticks-per-frame: 100
+  28694
+    ticks-per-frame: 100
+  28696
+    ticks-per-frame: 100
+  28698
+    ticks-per-frame: 100
+  28700
+    ticks-per-frame: 100
+  28702
+    ticks-per-frame: 100
+  28704
+    ticks-per-frame: 100
+  28706
+    ticks-per-frame: 100
+  28708
+    ticks-per-frame: 100
+  28710
+    ticks-per-frame: 100
+  28712
+    ticks-per-frame: 100
+  28714
+    ticks-per-frame: 100
+  28716
+    ticks-per-frame: 100
+  28718
+    ticks-per-frame: 100
+  28720
+    ticks-per-frame: 100
+  28722
+    ticks-per-frame: 100
+  28724
+    ticks-per-frame: 100
+  28726
+    ticks-per-frame: 100
+  28728
+    ticks-per-frame: 100
+  28730
+    ticks-per-frame: 100
+  28732
+    ticks-per-frame: 100
+  28734
+    ticks-per-frame: 100
+  28736
+    ticks-per-frame: 100
+  28738
+    ticks-per-frame: 100
+  28740
+    ticks-per-frame: 100
+  28742
+    ticks-per-frame: 100
+  28744
+    ticks-per-frame: 100
+  28746
+    ticks-per-frame: 100
+  28748
+    ticks-per-frame: 100
+  28750
+    ticks-per-frame: 100
+  28752
+    ticks-per-frame: 100
+  28754
+    ticks-per-frame: 100
+  28756
+    ticks-per-frame: 100
+  28758
+    ticks-per-frame: 100
+  28760
+    ticks-per-frame: 100
+  28762
+    ticks-per-frame: 100
+  28764
+    ticks-per-frame: 100
+  28766
+    ticks-per-frame: 100
+  28768
+    ticks-per-frame: 100
+  28770
+    ticks-per-frame: 100
+  28772
+    ticks-per-frame: 100
+  28774
+    ticks-per-frame: 100
+  28776
+    ticks-per-frame: 100
+  28778
+    ticks-per-frame: 100
+  28780
+    ticks-per-frame: 100
+  28782
+    ticks-per-frame: 100
+  28784
+    ticks-per-frame: 100
+  28786
+    ticks-per-frame: 100
+  28788
+    ticks-per-frame: 100
+  28790
+    ticks-per-frame: 100
+  28792
+    ticks-per-frame: 100
+  28794
+    ticks-per-frame: 100
+  28796
+    ticks-per-frame: 100
+  28798
+    ticks-per-frame: 100
+  28800
+    ticks-per-frame: 100
+  28802
+    ticks-per-frame: 100
+  28804
+    ticks-per-frame: 100
+  28806
+    ticks-per-frame: 100
+  28808
+    ticks-per-frame: 100
+  28810
+    ticks-per-frame: 100
+  28812
+    ticks-per-frame: 100
+  28814
+    ticks-per-frame: 100
+  28816
+    ticks-per-frame: 100
+  28818
+    ticks-per-frame: 100
+  28820
+    ticks-per-frame: 100
+  28822
+    ticks-per-frame: 100
+  28824
+    ticks-per-frame: 100
+  28826
+    ticks-per-frame: 100
+  28828
+    ticks-per-frame: 100
+  28830
+    ticks-per-frame: 100
+  28832
+    ticks-per-frame: 100
+  28834
+    ticks-per-frame: 100
+  28836
+    ticks-per-frame: 100
+  28838
+    ticks-per-frame: 100
+  28840
+    ticks-per-frame: 100
+  28842
+    ticks-per-frame: 100
+  28844
+    ticks-per-frame: 100
+  28846
+    ticks-per-frame: 100
+  28848
+    ticks-per-frame: 100
+  28850
+    ticks-per-frame: 100
+  28852
+    ticks-per-frame: 100
+  28854
+    ticks-per-frame: 100
+  28856
+    ticks-per-frame: 100
+  28858
+    ticks-per-frame: 100
+  28860
+    ticks-per-frame: 100
+  28862
+    ticks-per-frame: 100
+  28864
+    ticks-per-frame: 100
+  28866
+    ticks-per-frame: 100
+  28868
+    ticks-per-frame: 100
+  28870
+    ticks-per-frame: 100
+  28872
+    ticks-per-frame: 100
+  28874
+    ticks-per-frame: 100
+  28876
+    ticks-per-frame: 100
+  28878
+    ticks-per-frame: 100
+  28880
+    ticks-per-frame: 100
+  28882
+    ticks-per-frame: 100
+  28884
+    ticks-per-frame: 100
+  28886
+    ticks-per-frame: 100
+  28888
+    ticks-per-frame: 100
+  28890
+    ticks-per-frame: 100
+  28892
+    ticks-per-frame: 100
+  28894
+    ticks-per-frame: 100
+  28896
+    ticks-per-frame: 100
+  28898
+    ticks-per-frame: 100
+  28900
+    ticks-per-frame: 100
+  28902
+    ticks-per-frame: 100
+  28904
+    ticks-per-frame: 100
+  28906
+    ticks-per-frame: 100
+  28908
+    ticks-per-frame: 100
+  28910
+    ticks-per-frame: 100
+  28912
+    ticks-per-frame: 100
+  28914
+    ticks-per-frame: 100
+  28916
+    ticks-per-frame: 100
+  28918
+    ticks-per-frame: 100
+  28920
+    ticks-per-frame: 100
+  28922
+    ticks-per-frame: 100
+  28924
+    ticks-per-frame: 100
+  28926
+    ticks-per-frame: 100
+  28928
+    ticks-per-frame: 100
+  28930
+    ticks-per-frame: 100
+  28932
+    ticks-per-frame: 100
+  28934
+    ticks-per-frame: 100
+  28936
+    ticks-per-frame: 100
+  28938
+    ticks-per-frame: 100
+  28940
+    ticks-per-frame: 100
+  28942
+    ticks-per-frame: 100
+  28944
+    ticks-per-frame: 100
+  28946
+    ticks-per-frame: 100
+  28948
+    ticks-per-frame: 100
+  28950
+    ticks-per-frame: 100
+  28952
+    ticks-per-frame: 100
+  28954
+    ticks-per-frame: 100
+  28956
+    ticks-per-frame: 100
+  28958
+    ticks-per-frame: 100
+  28960
+    ticks-per-frame: 100
+  28962
+    ticks-per-frame: 100
+  28964
+    ticks-per-frame: 100
+  28966
+    ticks-per-frame: 100
+  28968
+    ticks-per-frame: 100
+  28970
+    ticks-per-frame: 100
+  28972
+    ticks-per-frame: 100
+  28974
+    ticks-per-frame: 100
+  28976
+    ticks-per-frame: 100
+  28978
+    ticks-per-frame: 100
+  28980
+    ticks-per-frame: 100
+  28982
+    ticks-per-frame: 100
+  28984
+    ticks-per-frame: 100
+  28986
+    ticks-per-frame: 100
+  28988
+    ticks-per-frame: 100
+  28990
+    ticks-per-frame: 100
+  28992
+    ticks-per-frame: 100
+  28994
+    ticks-per-frame: 100
+  28996
+    ticks-per-frame: 100
+  28998
+    ticks-per-frame: 100
+  29000
+    ticks-per-frame: 100
+  29002
+    ticks-per-frame: 100
+  29004
+    ticks-per-frame: 100
+  29006
+    ticks-per-frame: 100
+  29008
+    ticks-per-frame: 100
+  29010
+    ticks-per-frame: 100
+  29012
+    ticks-per-frame: 100
+  29014
+    ticks-per-frame: 100
+  29016
+    ticks-per-frame: 100
+  29018
+    ticks-per-frame: 100
+  29020
+    ticks-per-frame: 100
+  29022
+    ticks-per-frame: 100
+  29024
+    ticks-per-frame: 100
+  29026
+    ticks-per-frame: 100
+  29028
+    ticks-per-frame: 100
+  29030
+    ticks-per-frame: 100
+  29032
+    ticks-per-frame: 100
+  29034
+    ticks-per-frame: 100
+  29036
+    ticks-per-frame: 100
+  29038
+    ticks-per-frame: 100
+  29040
+    ticks-per-frame: 100
+  29042
+    ticks-per-frame: 100
+  29044
+    ticks-per-frame: 100
+  29046
+    ticks-per-frame: 100
+  29048
+    ticks-per-frame: 100
+  29050
+    ticks-per-frame: 100
+  29052
+    ticks-per-frame: 100
+  29054
+    ticks-per-frame: 100
+  29056
+    ticks-per-frame: 100
+  29058
+    ticks-per-frame: 100
+  29060
+    ticks-per-frame: 100
+  29062
+    ticks-per-frame: 100
+  29064
+    ticks-per-frame: 100
+  29066
+    ticks-per-frame: 100
+  29068
+    ticks-per-frame: 100
+  29070
+    ticks-per-frame: 100
+  29072
+    ticks-per-frame: 100
+  29074
+    ticks-per-frame: 100
+  29076
+    ticks-per-frame: 100
+  29078
+    ticks-per-frame: 100
+  29080
+    ticks-per-frame: 100
+  29082
+    ticks-per-frame: 100
+  29084
+    ticks-per-frame: 100
+  29086
+    ticks-per-frame: 100
+  29088
+    ticks-per-frame: 100
+  29090
+    ticks-per-frame: 100
+  29092
+    ticks-per-frame: 100
+  29094
+    ticks-per-frame: 100
+  29096
+    ticks-per-frame: 100
+  29098
+    ticks-per-frame: 100
+  29100
+    ticks-per-frame: 100
+  29102
+    ticks-per-frame: 100
+  29104
+    ticks-per-frame: 100
+  29106
+    ticks-per-frame: 100
+  29108
+    ticks-per-frame: 100
+  29110
+    ticks-per-frame: 100
+  29112
+    ticks-per-frame: 100
+  29114
+    ticks-per-frame: 100
+  29116
+    ticks-per-frame: 100
+  29118
+    ticks-per-frame: 100
+  29120
+    ticks-per-frame: 100
+  29122
+    ticks-per-frame: 100
+  29124
+    ticks-per-frame: 100
+  29126
+    ticks-per-frame: 100
+  29128
+    ticks-per-frame: 100
+  29130
+    ticks-per-frame: 100
+  29132
+    ticks-per-frame: 100
+  29134
+    ticks-per-frame: 100
+  29136
+    ticks-per-frame: 100
+  29138
+    ticks-per-frame: 100
+  29140
+    ticks-per-frame: 100
+  29142
+    ticks-per-frame: 100
+  29144
+    ticks-per-frame: 100
+  29146
+    ticks-per-frame: 100
+  29148
+    ticks-per-frame: 100
+  29150
+    ticks-per-frame: 100
+  29152
+    ticks-per-frame: 100
+  29154
+    ticks-per-frame: 100
+  29156
+    ticks-per-frame: 100
+  29158
+    ticks-per-frame: 100
+  29160
+    ticks-per-frame: 100
+  29162
+    ticks-per-frame: 100
+  29164
+    ticks-per-frame: 100
+  29166
+    ticks-per-frame: 100
+  29168
+    ticks-per-frame: 100
+  29170
+    ticks-per-frame: 100
+  29172
+    ticks-per-frame: 100
+  29174
+    ticks-per-frame: 100
+  29176
+    ticks-per-frame: 100
+  29178
+    ticks-per-frame: 100
+  29180
+    ticks-per-frame: 100
+  29182
+    ticks-per-frame: 100
+  29184
+    ticks-per-frame: 100
+  29186
+    ticks-per-frame: 100
+  29188
+    ticks-per-frame: 100
+  29190
+    ticks-per-frame: 100
+  29192
+    ticks-per-frame: 100
+  29194
+    ticks-per-frame: 100
+  29196
+    ticks-per-frame: 100
+  29198
+    ticks-per-frame: 100
+  29200
+    ticks-per-frame: 100
+  29202
+    ticks-per-frame: 100
+  29204
+    ticks-per-frame: 100
+  29206
+    ticks-per-frame: 100
+  29208
+    ticks-per-frame: 100
+  29210
+    ticks-per-frame: 100
+  29212
+    ticks-per-frame: 100
+  29214
+    ticks-per-frame: 100
+  29216
+    ticks-per-frame: 100
+  29218
+    ticks-per-frame: 100
+  29220
+    ticks-per-frame: 100
+  29222
+    ticks-per-frame: 100
+  29224
+    ticks-per-frame: 100
+  29226
+    ticks-per-frame: 100
+  29228
+    ticks-per-frame: 100
+  29230
+    ticks-per-frame: 100
+  29232
+    ticks-per-frame: 100
+  29234
+    ticks-per-frame: 100
+  29236
+    ticks-per-frame: 100
+  29238
+    ticks-per-frame: 100
+  29240
+    ticks-per-frame: 100
+  29242
+    ticks-per-frame: 100
+  29244
+    ticks-per-frame: 100
+  29246
+    ticks-per-frame: 100
+  29248
+    ticks-per-frame: 100
+  29250
+    ticks-per-frame: 100
+  29252
+    ticks-per-frame: 100
+  29254
+    ticks-per-frame: 100
+  29256
+    ticks-per-frame: 100
+  29258
+    ticks-per-frame: 100
+  29260
+    ticks-per-frame: 100
+  29262
+    ticks-per-frame: 100
+  29264
+    ticks-per-frame: 100
+  29266
+    ticks-per-frame: 100
+  29268
+    ticks-per-frame: 100
+  29270
+    ticks-per-frame: 100
+  29272
+    ticks-per-frame: 100
+  29274
+    ticks-per-frame: 100
+  29276
+    ticks-per-frame: 100
+  29278
+    ticks-per-frame: 100
+  29280
+    ticks-per-frame: 100
+  29282
+    ticks-per-frame: 100
+  29284
+    ticks-per-frame: 100
+  29286
+    ticks-per-frame: 100
+  29288
+    ticks-per-frame: 100
+  29290
+    ticks-per-frame: 100
+  29292
+    ticks-per-frame: 100

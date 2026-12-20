@@ -1062,3 +1062,28 @@ for offset, side in ipairs({ 'n', 'e', 's', 'w', 'nw', 'ne', 'se', 'sw' }) do
         })
 end
 
+-- Elder Mummy's sand and the Ice Brute's fists (Kuro, 17 Dec 2026): the parts of
+-- their sprites that move while they stand, split off their outfits (2172, 2173)
+-- and worn as effects the server attaches by monster name (OTSERV
+-- boss_skills/attached_effects.lua). 930-932 in Kuro's notes were taken by
+-- Azerus' teleport, so these are 963-965.
+-- The sand: 64x64, 8 frames at 150 ms, over his 2x2 outfit. 32,32 covers the
+-- square a 2x2 sprite is drawn in; the extra 4,4 is his outfit's displacement.
+AttachedEffectManager.register(963, 'Elder Mummy sand', '/images/game/effects/elder_mummy_sand', ThingExternalTexture, {
+    offset = { 36, 36, true },
+    followOwner = true
+})
+-- The fists: one 32x32 pulse (16 frames at 75 ms) worn twice, one per hand. The
+-- offsets put its centre on each fist of the standing frame, per direction;
+-- facing west only one hand shows, so both sit on it.
+local ICE_BRUTE_FISTS = {
+    { [North] = { -7, 9, true },  [East] = { 6, 25, true }, [South] = { 24, 6, true }, [West] = { 8, -8, true } },
+    { [North] = { 30, 11, true }, [East] = { 6, -2, true }, [South] = { -2, 6, true }, [West] = { 8, -8, true } },
+}
+for hand, dirOffset in ipairs(ICE_BRUTE_FISTS) do
+    AttachedEffectManager.register(963 + hand, 'Ice Brute fist ' .. hand, '/images/game/effects/ice_brute_glow', ThingExternalTexture, {
+        offset = { 0, 0, true },
+        followOwner = true,
+        dirOffset = dirOffset
+    })
+end

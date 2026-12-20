@@ -143,7 +143,7 @@ local function refreshDaily()
             sub:setText(tr('Delivered'))
             sub:setColor(GREEN)
         elseif enough then
-            sub:setText(entry.equipment and tr('You carry one - handed in last') or tr('You carry enough'))
+            sub:setText(entry.equipment and tr('You carry one') or tr('You carry enough'))
             sub:setColor(GREEN)
         elseif entry.delivered > 0 then
             sub:setText(tr('Delivered %d, you carry %d', entry.delivered, entry.carried))
@@ -195,7 +195,7 @@ function onDifficulty(difficulty)
         -- away (Mike, 15 Dec 2026). Ask first, and say what it costs.
         local costs = daily.costs or {}
         local cost = tonumber(costs.switch) or 0
-        local text = tr('Switch to a new %s list?\nYour current list is cancelled and delivered items go back to your mailbox.', label)
+        local text = tr('Switch to a new %s list?\nYour current list is cancelled and delivered items go back to your mailbox. Delivered equipment comes back exactly as it was until the server save, after that as a plain piece.', label)
         if cost > 0 then
             text = text .. '\n' .. tr('This switch costs %d task points.', cost)
         else

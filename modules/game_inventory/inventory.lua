@@ -420,8 +420,44 @@ local function setupWindowBackground(window)
     end
 end
 
+-- The padlock on the equipment panel (both sizes): locked, the panel can not be
+-- dragged (Mike, 17 Dec 2026). Kept in g_settings, because this panel does not go
+-- through the miniwindow settings that restore other windows' locks.
+local function refreshInventoryLock()
+    local ui = inventoryController.ui
+    for _, panel in ipairs({ui.onPanel, ui.offPanel}) do
+        local button = panel:getChildById('lockPanel')
+        if button then
+            button:setOn(ui.locked == true)
+        end
+    end
+end
+
+local function setupInventoryLock()
+    local ui = inventoryController.ui
+    if g_settings.getBoolean('inventory_locked') then
+        ui:lock(true)
+    end
+    for _, panel in ipairs({ui.onPanel, ui.offPanel}) do
+        local button = panel:getChildById('lockPanel')
+        if button then
+            button.onClick = function()
+                if ui.locked then
+                    ui:unlock(true)
+                else
+                    ui:lock(true)
+                end
+                g_settings.set('inventory_locked', ui.locked == true)
+                refreshInventoryLock()
+            end
+        end
+    end
+    refreshInventoryLock()
+end
+
 function inventoryController:onInit()
     setupWindowBackground(inventoryController.ui)
+    setupInventoryLock()
     refreshInventory_panel()
     local ui = getInventoryUi()
 
