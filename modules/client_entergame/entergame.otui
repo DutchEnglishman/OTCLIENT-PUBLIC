@@ -15,8 +15,8 @@ EnterGameWindow
   // 245 before the carved frame, where the Login button already overflowed the content
   // box by 8px and only cleared the old 6px edge. The frame is 12px and padding-top grew
   // 5, so the button landed 9px into the moulding. 258 puts its bottom flush with the
-  // content box (bottom = height - padding-bottom) again.
-  size: 280 258
+  // content box (bottom = height - padding-bottom) again. +24 for the authenticator row.
+  size: 280 282
   // Centred 40px high (a centre anchor reads margin-top minus margin-bottom), clear of
   // the knight's helmet in the login background.
   margin-bottom: 40
@@ -52,13 +52,32 @@ EnterGameWindow
     anchors.verticalCenter: passwordLabel.verticalCenter
     margin-left: 5
 
+  // Optional two-factor code. Sent as password + "\n" + code (server: src/twofactor.h).
+  // Never saved, not even with "Remember password".
+  Label
+    id: authCodeLabel
+    !text: tr('Auth code:')
+    !tooltip: tr('Authenticator code. Leave empty if two-factor authentication is not enabled on your account.')
+    anchors.left: passwordLabel.left
+    anchors.top: passwordLabel.bottom
+    margin-top: 10
+    opacity: 0.8
+
+  TextQtEdit
+    id: authCodeTextEdit
+    !tooltip: tr('Authenticator code. Leave empty if two-factor authentication is not enabled on your account.')
+    anchors.right: accountPasswordTextEdit.right
+    anchors.left: accountPasswordTextEdit.left
+    anchors.verticalCenter: authCodeLabel.verticalCenter
+    max-length: 6
+
   QtCheckBox
     id: rememberEmailBox
     !text: tr('Remember password')
     !tooltip: tr('Remember account and password when starts client')
     anchors.left: passwordLabel.left
     anchors.right: parent.right
-    anchors.top: accountPasswordTextEdit.bottom
+    anchors.top: authCodeTextEdit.bottom
     margin-top: 10
     opacity: 0.8
     @onCheckChange: |

@@ -397,7 +397,7 @@ local function tryLogin(charInfo, tries)
 
     CharacterRename.applyPending(charInfo.characterName)
 
-    g_game.loginWorld(G.account, G.password, charInfo.worldName, charInfo.worldHost, charInfo.worldPort,
+    g_game.loginWorld(G.account, EnterGame.getLoginPassword(), charInfo.worldName, charInfo.worldHost, charInfo.worldPort,
                       charInfo.characterName, G.authenticatorToken, G.sessionKey)
 
     loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to game server...'))

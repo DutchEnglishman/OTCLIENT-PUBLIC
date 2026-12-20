@@ -97,6 +97,10 @@ local function onCharacterList(protocol, characters, account, otui)
     -- Try add server to the server list
     ServerList.add(G.host, G.port, g_game.getClientVersion(), httpLogin)
 
+    -- The authenticator code is single-use: clear the field once it has been
+    -- accepted. G.authCode is kept for the game-entry packet (characterlist).
+    enterGame:getChildById('authCodeTextEdit'):clearText()
+
     -- Save 'Stay logged in' setting
     g_settings.set('staylogged', enterGame:getChildById('stayLoggedBox'):isChecked())
     g_settings.set('httpLogin', httpLogin)
@@ -552,9 +556,21 @@ function EnterGame.setHttpLogin(httpLogin)
     end
 end
 
+-- Password as sent on the wire. With an authenticator code the server
+-- (OTSERV src/twofactor.h) expects "password\ncode", for both the login and
+-- the game-entry packet; without one the password goes out unchanged, so
+-- accounts without two-factor keep working. Only G.password is ever saved.
+function EnterGame.getLoginPassword()
+    if G.authCode and #G.authCode > 0 then
+        return G.password .. '\n' .. G.authCode
+    end
+    return G.password
+end
+
 function EnterGame.clearAccountFields()
     enterGame:getChildById('accountNameTextEdit'):clearText()
     enterGame:getChildById('accountPasswordTextEdit'):clearText()
+    enterGame:getChildById('authCodeTextEdit'):clearText()
     enterGame:getChildById('accountNameTextEdit'):focus()
     g_settings.remove('account')
     g_settings.remove('password')
@@ -761,6 +777,7 @@ end
 function EnterGame.doLogin()
     G.account = enterGame:getChildById('accountNameTextEdit'):getText()
     G.password = enterGame:getChildById('accountPasswordTextEdit'):getText()
+    G.authCode = enterGame:getChildById('authCodeTextEdit'):getText():trim()
     G.stayLogged = enterGame:getChildById('stayLoggedBox'):isChecked()
     local host, server = selectedServer()
     if not server then
@@ -831,7 +848,7 @@ function EnterGame.doLogin()
         g_game.chooseRsa(G.host)
 
         if modules.game_things.isLoaded() then
-            protocolLogin:login(G.host, G.port, G.account, G.password, G.authenticatorToken, G.stayLogged)
+            protocolLogin:login(G.host, G.port, G.account, EnterGame.getLoginPassword(), G.authenticatorToken, G.stayLogged)
         else
             if loadBox then
                 loadBox:destroy()
