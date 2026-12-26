@@ -515,6 +515,8 @@ return {
     shiftClickOpensFixedContainers    = false,
     shiftRightClickOpensNewWindow     = false,
     contextMenuCreateMark             = true,
+    -- Read by game_signhover every time it looks at the mouse.
+    showSignText                      = true,
     showPartyMembersOnMinimap = {
         value = true,
         action = function(value, options, controller, panels, extraWidgets)

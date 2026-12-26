@@ -14,6 +14,18 @@ UIWidget
   SmallReversedQtPanel
     anchors.left: parent.left
     anchors.right: parent.right
+    anchors.top: prev.bottom
+    margin-top: 7
+    height: 22
+
+    OptionCheckBoxMarked
+      id: showSignText
+      !text: tr('Show the text of a sign when the mouse is on it')
+      !tooltip: tr('Off: no board pops up over signs. You can still read a sign by looking at it.')
+
+  SmallReversedQtPanel
+    anchors.left: parent.left
+    anchors.right: parent.right
     anchors.top: parent.top
     anchors.top: prev.bottom
     margin-top: 7

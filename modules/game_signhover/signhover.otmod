@@ -1,0 +1,13 @@
+Module
+  name: game_signhover
+  description: Shows a sign's text on a board that looks like the sign while the mouse rests on it, asked from the server over extended opcode 112
+  author: Custom
+  sandboxed: true
+  autoload: true
+
+  dependencies:
+    - game_interface
+
+  scripts: [ looks, signhover ]
+  @onLoad: init()
+  @onUnload: terminate()

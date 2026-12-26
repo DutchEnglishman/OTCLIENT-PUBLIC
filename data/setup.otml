@@ -62,6 +62,9 @@ game
     // from the server's speed value (Creature::getStepDuration), so this
     // cannot desync anything.
     walk-animation-speed: 0.7
+    // The same for the legs of a mount, on top of the line above: 1 is as fast as on foot,
+    // 0.67 is one and a half times slower, like the real client. Client restart, no rebuild.
+    mount-walk-animation-speed: 0.67
 
   player
     // What a diagonal step costs the PLAYER, in plain step durations. This is

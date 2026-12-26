@@ -1,9 +1,11 @@
 -- @docclass
 UICreatureButton = extends(UIWidget, 'UICreatureButton')
 
+-- The names are drawn outlined (10-creaturebuttons.otui) and white: with a see-through
+-- window (Side panel window opacity) a plain grey name was lost against the ground.
 local CreatureButtonColors = {
     onIdle = {
-        notHovered = '#888888',
+        notHovered = '#FFFFFF',
         hovered = '#FFFFFF'
     },
     onTargeted = {

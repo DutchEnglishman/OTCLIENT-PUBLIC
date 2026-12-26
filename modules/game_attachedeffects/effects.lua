@@ -1062,28 +1062,207 @@ for offset, side in ipairs({ 'n', 'e', 's', 'w', 'nw', 'ne', 'se', 'sw' }) do
         })
 end
 
--- Elder Mummy's sand and the Ice Brute's fists (Kuro, 17 Dec 2026): the parts of
+-- The Ice Brute's fists (Kuro, 17 Dec 2026): the parts of
 -- their sprites that move while they stand, split off their outfits (2172, 2173)
 -- and worn as effects the server attaches by monster name (OTSERV
 -- boss_skills/attached_effects.lua). 930-932 in Kuro's notes were taken by
 -- Azerus' teleport, so these are 963-965.
--- The sand: 64x64, 8 frames at 150 ms, over his 2x2 outfit. 32,32 covers the
--- square a 2x2 sprite is drawn in; the extra 4,4 is his outfit's displacement.
-AttachedEffectManager.register(963, 'Elder Mummy sand', '/images/game/effects/elder_mummy_sand', ThingExternalTexture, {
-    offset = { 36, 36, true },
-    followOwner = true
-})
--- The fists: one 32x32 pulse (16 frames at 75 ms) worn twice, one per hand. The
--- offsets put its centre on each fist of the standing frame, per direction;
--- facing west only one hand shows, so both sit on it.
-local ICE_BRUTE_FISTS = {
-    { [North] = { -7, 9, true },  [East] = { 6, 25, true }, [South] = { 24, 6, true }, [West] = { 8, -8, true } },
-    { [North] = { 30, 11, true }, [East] = { 6, -2, true }, [South] = { -2, 6, true }, [West] = { 8, -8, true } },
+-- The Elder Mummy's sand (963) is gone since his new one-tile look (25 Dec 2026).
+-- Ice Brute's fist glow: the same 32x32 pulse worn twice, one per fist.
+-- Replaces the old "Ice Brute fist" registrations in
+-- modules/game_attachedeffects/effects.lua (client only, no exe rebuild).
+--
+-- Why the glow slid off his hands (seen in the in-game GIF of Dec 20): the
+-- client only turns attached effects that are creature or missile sprites
+-- (Thing::setAttachedEffectDirection). An image effect like this glow never
+-- changes direction, so it kept the north-facing fist spots whichever way
+-- he faced. And a fixed offset cannot follow his fists, which move 2-5 px on
+-- each walk frame.
+--
+-- Fix: while the glow is on a brute, a small timer reads his facing and walk
+-- frame and moves each glow onto that frame's fist. Only setDirOffset is
+-- used, which every client build of this module already has.
+
+local ICE_BRUTE_FIST_IDS = { 964, 965 } -- the ids the server sends for "Ice Brute"
+local TICK_MS = 25
+
+-- Centre of each fist in the 64x64 body sprite: FISTS[dir][frame + 1] = { fist 1, fist 2 }.
+-- Frame 0 is standing, 1 and 2 are the two walk frames.
+-- Facing west only one fist shows; glow 2 sits under the body there so the
+-- visible fist is not lit twice.
+local FISTS = {
+    [North] = { { { 55, 40 }, { 17, 37 } }, { { 53, 42 }, { 17, 37 } }, { { 57, 36 }, { 18, 38 } } },
+    [East]  = { { { 41, 24 }, { 42, 49 } }, { { 43, 24 }, { 40, 52 } }, { { 40, 23 }, { 44, 47 } } },
+    [South] = { { { 24, 41 }, { 49, 42 } }, { { 24, 43 }, { 52, 40 } }, { { 23, 40 }, { 47, 44 } } },
+    [West]  = { { { 40, 55 }, { 40, 55 } }, { { 42, 53 }, { 42, 53 } }, { { 36, 57 }, { 36, 57 } } },
 }
-for hand, dirOffset in ipairs(ICE_BRUTE_FISTS) do
-    AttachedEffectManager.register(963 + hand, 'Ice Brute fist ' .. hand, '/images/game/effects/ice_brute_glow', ThingExternalTexture, {
-        offset = { 0, 0, true },
-        followOwner = true,
-        dirOffset = dirOffset
+local ALL_DIRS = { North, East, South, West, NorthEast, SouthEast, SouthWest, NorthWest }
+
+-- The sprite column he is drawn with: diagonals use east/west (Creature::setDirection).
+local function facing(dir)
+    if dir == NorthEast or dir == SouthEast then return East end
+    if dir == NorthWest or dir == SouthWest then return West end
+    if dir == North or dir == East or dir == South or dir == West then return dir end
+    return South
+end
+
+-- The walk frame the client is drawing. An 8.60 outfit with 3 frames walks
+-- on 2 of them, each held for half a step: frame 1 for the first half of a
+-- step, frame 2 for the second, back to standing between steps
+-- (Creature::updateWalkAnimation).
+local function walkFrame(owner)
+    if not owner:isWalking() then return 0 end
+    local progress = owner:getStepProgress()
+    if progress >= 1 then return 0 end
+    return progress < 0.5 and 1 or 2
+end
+
+-- The body is drawn shifted up-left by its outfit's displacement; the glow
+-- is not, so it gets the same shift. 0,0 for the current import.
+local function displacement(owner)
+    local outfit = owner:getOutfit()
+    local thing = outfit and g_things.getThingType(outfit.type, ThingCategoryCreature)
+    if not thing then return 0, 0 end
+    return thing:getDisplacementX(), thing:getDisplacementY()
+end
+
+local function place(effect, hand, dir, frame, dx, dy)
+    local fist = FISTS[dir][frame + 1][hand]
+    -- a 32x32 image at  dest - offset  has its centre on the fist when
+    -- offset = 48 - fist + displacement
+    local x, y = 48 - fist[1] + dx, 48 - fist[2] + dy
+    local onTop = not (dir == West and hand == 2)
+    for _, d in ipairs(ALL_DIRS) do
+        effect:setDirOffset(d, x, y, onTop)
+    end
+end
+
+local followers = {}
+
+local function stopFollowing(effect)
+    local event = followers[effect]
+    if event then
+        removeEvent(event)
+        followers[effect] = nil
+    end
+end
+
+local function startFollowing(effect, owner, hand)
+    stopFollowing(effect)
+    local dx, dy = displacement(owner)
+    local id = effect:getId()
+    local lastKey
+    local function update()
+        if owner:isRemoved() then
+            -- Out of sight: take it off, so the server's next repeat puts it on
+            -- again with a new timer. Left on, it would stay frozen on one spot.
+            stopFollowing(effect)
+            owner:detachEffectById(id)
+            return
+        end
+        if not owner:getAttachedEffectById(id) then
+            stopFollowing(effect)
+            return
+        end
+        local dir, frame = facing(owner:getDirection()), walkFrame(owner)
+        local key = dir * 4 + frame
+        if key ~= lastKey then
+            lastKey = key
+            place(effect, hand, dir, frame, dx, dy)
+        end
+    end
+    update()
+    followers[effect] = cycleEvent(update, TICK_MS)
+end
+
+for hand = 1, 2 do
+    AttachedEffectManager.register(ICE_BRUTE_FIST_IDS[hand], 'Ice Brute fist ' .. hand,
+        '/images/game/effects/ice_brute_glow', ThingExternalTexture, {
+            offset = { 0, 0, true },
+            followOwner = true,
+            onAttach = function(effect, owner)
+                startFollowing(effect, owner, hand)
+            end,
+            onDetach = function(effect, oldOwner)
+                stopFollowing(effect)
+            end
+        })
+end
+
+-- Sanguine Reaper: breathes while he stands, plays his normal walk while he moves.
+--
+-- An 8.60 outfit has one standing frame, so the breathing is a second outfit
+-- (12 frames, Animate Always) worn as an attached effect that hides his body:
+--   966  what the server attaches by monster name. It draws nothing, it only
+--        watches whether he walks.
+--   967  the breathing. 966 puts it on when he stops and takes it off when he walks.
+
+local BODY_LOOKTYPE = 2217 -- looktype of "BLOOD REAPER BOSS.obd" (ID_A)
+local IDLE_LOOKTYPE = 2218 -- looktype of "BLOOD REAPER BOSS breathing idle.obd" (ID_B)
+
+local WATCH_ID, IDLE_ID = 966, 967
+local BREATH_MS = 3000    -- one full breath
+local IDLE_AFTER_MS = 300 -- stands this long before breathing, so it doesn't flicker between steps
+local TICK_MS = 50
+
+-- Diagonals use the east/west sprite.
+local function facing(dir)
+    if dir == NorthEast or dir == SouthEast then return East end
+    if dir == NorthWest or dir == SouthWest then return West end
+    return dir
+end
+
+local watchers = {} -- creature id -> cycleEvent
+
+local function setBreathing(owner, on)
+    local worn = owner:getAttachedEffectById(IDLE_ID)
+    if on and not worn then
+        local effect = g_attachedEffects.getById(IDLE_ID)
+        if effect then
+            owner:attachEffect(effect)
+            effect:setDirection(facing(owner:getDirection()))
+        end
+    elseif not on and worn then
+        owner:detachEffectById(IDLE_ID)
+    end
+end
+
+local function stopWatching(id)
+    if watchers[id] then
+        removeEvent(watchers[id])
+        watchers[id] = nil
+    end
+end
+
+local function startWatching(owner)
+    local id = owner:getId()
+    stopWatching(id)
+    local stoodMs = 0
+    watchers[id] = cycleEvent(function()
+        if owner:isRemoved() or not owner:getAttachedEffectById(WATCH_ID) then
+            -- Gone from the screen: take both off, the server's next repeat starts it again.
+            stopWatching(id)
+            setBreathing(owner, false)
+            owner:detachEffectById(WATCH_ID)
+            return
+        end
+        stoodMs = owner:isWalking() and 0 or stoodMs + TICK_MS
+        -- The looktype check keeps it off him while he is invisible or transformed.
+        setBreathing(owner, stoodMs >= IDLE_AFTER_MS and owner:getOutfit().type == BODY_LOOKTYPE)
+    end, TICK_MS)
+end
+
+if BODY_LOOKTYPE > 0 and IDLE_LOOKTYPE > 0 then
+    AttachedEffectManager.register(IDLE_ID, 'Sanguine Reaper breathing', IDLE_LOOKTYPE, ThingCategoryCreature, {
+        speed = 1000 / BREATH_MS, -- an Animate Always outfit loops once a second at speed 1
+        hideOwner = true,
+        followOwner = true
+    })
+    AttachedEffectManager.register(WATCH_ID, 'Sanguine Reaper idle watcher', 0, 0, {
+        onAttach = function(effect, owner) startWatching(owner) end,
+        onDetach = function(effect, oldOwner)
+            stopWatching(oldOwner:getId())
+            setBreathing(oldOwner, false)
+        end
     })
 end

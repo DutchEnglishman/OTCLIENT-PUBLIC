@@ -1568,3 +1568,75 @@ items
     ticks-per-frame: 100
   29292
     ticks-per-frame: 100
+  // Update of 25 Dec 2026: butterflies A 100, B 120 and C 75 ms, arcane conduits 100 ms.
+  29301
+    ticks-per-frame: 100
+  29302
+    ticks-per-frame: 120
+  29303
+    ticks-per-frame: 75
+  29304
+    ticks-per-frame: 100
+  29305
+    ticks-per-frame: 120
+  29306
+    ticks-per-frame: 75
+  29307
+    ticks-per-frame: 100
+  29308
+    ticks-per-frame: 120
+  29309
+    ticks-per-frame: 75
+  29310
+    ticks-per-frame: 100
+  29311
+    ticks-per-frame: 120
+  29312
+    ticks-per-frame: 75
+  29313
+    ticks-per-frame: 100
+  29314
+    ticks-per-frame: 120
+  29315
+    ticks-per-frame: 75
+  30154
+    ticks-per-frame: 100
+  30155
+    ticks-per-frame: 100
+  // Swimming fish (Kuro, 25 Dec 2026): 100 ms.
+  30238
+    ticks-per-frame: 100
+  30239
+    ticks-per-frame: 100
+  30240
+    ticks-per-frame: 100
+  30241
+    ticks-per-frame: 100
+  30242
+    ticks-per-frame: 100
+  30243
+    ticks-per-frame: 100
+  30244
+    ticks-per-frame: 100
+  30245
+    ticks-per-frame: 100
+  30246
+    ticks-per-frame: 100
+  30247
+    ticks-per-frame: 100
+  30248
+    ticks-per-frame: 100
+  30249
+    ticks-per-frame: 100
+  30250
+    ticks-per-frame: 100
+  30251
+    ticks-per-frame: 100
+  30252
+    ticks-per-frame: 100
+  30253
+    ticks-per-frame: 100
+  30254
+    ticks-per-frame: 100
+  30255
+    ticks-per-frame: 100

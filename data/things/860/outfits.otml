@@ -22,3 +22,84 @@ creatures
     foot-offset-east: 2 0
     foot-offset-south: 0 0
     foot-offset-west: 0 -3
+  1654
+    // Bonelord: 17 frames (1 standing + 4 poses x4), 150 ms each
+    ticks-per-frame: 150
+  1655
+    // Bonelord tainted: 17 frames (1 standing + 4 poses x4), 150 ms each
+    ticks-per-frame: 150
+  1656
+    // Bonelord corrupted: 17 frames (1 standing + 4 poses x4), 150 ms each
+    ticks-per-frame: 150
+  813
+    // Poisonbane (mount): the first 8 frames play while standing, 100 ms each, then 8 walking frames
+    idle-frames: 8
+    ticks-per-frame: 100
+  823
+    // Golden Dragonfly (mount): the first 10 frames play while standing, 70 ms each, then 8 walking frames
+    idle-frames: 10
+    ticks-per-frame: 70
+  824
+    // Steel Bee (mount): the first 10 frames play while standing, 70 ms each, then 8 walking frames
+    idle-frames: 10
+    ticks-per-frame: 70
+  825
+    // Copper Fly (mount): the first 10 frames play while standing, 70 ms each, then 8 walking frames
+    idle-frames: 10
+    ticks-per-frame: 70
+  829
+    // Flying Divan (mount): the first 8 frames play while standing, 100 ms each, then 8 walking frames
+    idle-frames: 8
+    ticks-per-frame: 100
+  830
+    // Magic Carpet (mount): the first 8 frames play while standing, 100 ms each, then 8 walking frames
+    idle-frames: 8
+    ticks-per-frame: 100
+  831
+    // Floating Kashmir (mount): the first 8 frames play while standing, 100 ms each, then 8 walking frames
+    idle-frames: 8
+    ticks-per-frame: 100
+  835
+    // Sea Devil (mount): the first 8 frames play while standing, 100 ms each, then 8 walking frames
+    idle-frames: 8
+    ticks-per-frame: 100
+  836
+    // Coralripper (mount): the first 8 frames play while standing, 100 ms each, then 8 walking frames
+    idle-frames: 8
+    ticks-per-frame: 100
+  837
+    // Plumfish (mount): the first 8 frames play while standing, 100 ms each, then 8 walking frames
+    idle-frames: 8
+    ticks-per-frame: 100
+  872
+    // Frostflare (mount): the first 8 frames play while standing, 100 ms each, then 8 walking frames
+    idle-frames: 8
+    ticks-per-frame: 100
+  873
+    // Cinderhoof (mount): the first 8 frames play while standing, 100 ms each, then 8 walking frames
+    idle-frames: 8
+    ticks-per-frame: 100
+  874
+    // Emberhound (mount): the first 8 frames play while standing, 100 ms each, then 8 walking frames
+    idle-frames: 8
+    ticks-per-frame: 100
+  875
+    // Mossclaw (mount): the first 8 frames play while standing, 100 ms each, then 8 walking frames
+    idle-frames: 8
+    ticks-per-frame: 100
+  884
+    // Crimson Beetle (mount): the first 8 frames play while standing, 100 ms each, then 8 walking frames
+    idle-frames: 8
+    ticks-per-frame: 100
+  885
+    // Venom Beetle (mount): the first 8 frames play while standing, 100 ms each, then 8 walking frames
+    idle-frames: 8
+    ticks-per-frame: 100
+  886
+    // Rose Beetle (mount): the first 8 frames play while standing, 100 ms each, then 8 walking frames
+    idle-frames: 8
+    ticks-per-frame: 100
+  894
+    // Ember Drake (mount): the first 8 frames play while standing, 300 ms each, then 8 walking frames
+    idle-frames: 8
+    ticks-per-frame: 300

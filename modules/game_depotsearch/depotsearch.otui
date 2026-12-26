@@ -1,119 +1,73 @@
 // The magnifier in the depot chest's header. Its id is in UIMiniWindow's
 // HEADER_BUTTONS (corelib/ui/uiminiwindow.lua), which lines it up with the
 // window's other header buttons.
+// Column 70 of the header button sheet, where the oak skin draws the magnifier
+// (tools/skin-generators/make_oak.ps1); held down while searching.
 DepotSearchHeaderButton < UIButton
   id: searchButton
   size: 12 12
-  image-source: /game_shop/images/search
-  image-color: #9d9d9d
+  image-size: 14 14
+  image-source: /images/ui/miniwindow_buttons
+  image-clip: 70 0 14 14
   !tooltip: tr('Search depot')
 
   $hover:
-    image-color: #ffffff
+    image-clip: 70 14 14 14
 
   $pressed:
-    image-color: #dfdfdf
+    image-clip: 70 28 14 14
 
-DepotSearchRow < Panel
+  $on:
+    image-clip: 70 28 14 14
+
+// A container slot, but virtual: no drag, no move, no server tooltip request
+// (the item has no position), so depotsearch.lua does all three itself.
+DepotSearchResult < Item
+  virtual: true
+
+// Laid over the container's contentsPanel (depotsearch.lua anchors it to that
+// panel's four edges), which is hidden while this shows.
+DepotSearchPanel < UIWidget
+  id: depotSearchPanel
   phantom: false
-  height: 38
-  image-source: /images/ui/button
-  image-color: #ababab
-  image-clip: 0 0 22 23
-  image-border: 3
-
-  $hover:
-    image-color: #dfdfdf
-
-  UIItem
-    id: sprite
-    anchors.left: parent.left
-    anchors.verticalCenter: parent.verticalCenter
-    margin-left: 3
-    size: 32 32
-    virtual: true
-    phantom: true
-
-  Label
-    id: name
-    phantom: true
-    anchors.top: parent.top
-    anchors.left: sprite.right
-    anchors.right: takeButton.left
-    margin-top: 4
-    margin-left: 6
-    margin-right: 4
-    text-auto-resize: false
-    color: $textBright
-
-  Label
-    id: location
-    phantom: true
-    anchors.top: name.bottom
-    anchors.left: name.left
-    anchors.right: name.right
-    margin-top: 2
-    text-auto-resize: false
-    color: #9d9d9d
-
-  Button
-    id: takeButton
-    !text: tr('Take')
-    anchors.right: parent.right
-    anchors.verticalCenter: parent.verticalCenter
-    margin-right: 4
-    width: 50
-    height: 20
-
-MainWindow
-  id: depotSearchWindow
-  !text: tr('Depot Search')
-  size: 360 420
 
   TextEdit
     id: searchEdit
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.right: parent.right
-    height: 20
+    margin: 4 2 0 2
+    height: 18
     // The server cuts a query at 40, and drops an answer that does not echo
     // the query typed.
     max-length: 40
 
-  Label
-    id: status
+  // Same cell maths as contentsPanel in container.otui: 5 x 34 + 4 x 1 = 174,
+  // inside this panel's width less 2 padding a side. No scrollbar, for the
+  // same width reason containers retire theirs; the wheel scrolls it instead.
+  UIWidget
+    id: results
     anchors.top: searchEdit.bottom
     anchors.left: parent.left
     anchors.right: parent.right
-    margin-top: 4
-    text-auto-resize: false
-    color: $textBright
-
-  ScrollablePanel
-    id: results
-    anchors.top: status.bottom
-    anchors.left: parent.left
-    anchors.right: resultsScrollBar.left
-    anchors.bottom: closeButton.top
-    margin-top: 4
-    margin-right: 4
-    margin-bottom: 6
-    vertical-scrollbar: resultsScrollBar
+    anchors.bottom: status.top
+    margin-top: 3
+    padding: 2
+    clipping: true
+    phantom: false
     layout:
-      type: verticalBox
-      spacing: 2
+      type: grid
+      cell-size: 34 34
+      cell-spacing: 1
+      flow: false
+      num-columns: 5
 
-  VerticalScrollBar
-    id: resultsScrollBar
-    anchors.top: results.top
-    anchors.bottom: results.bottom
-    anchors.right: parent.right
-    step: 40
-    pixels-scroll: true
-
-  Button
-    id: closeButton
-    !text: tr('Close')
+  Label
+    id: status
+    anchors.left: parent.left
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    width: 60
+    margin: 0 2 2 2
+    height: 14
+    text-auto-resize: false
+    color: #9d9d9d

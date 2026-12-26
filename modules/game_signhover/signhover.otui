@@ -1,0 +1,27 @@
+// Everything is phantom, so clicks and the hover itself still reach the map underneath.
+
+// A board that looks like the sign. signhover.lua picks the picture and the part of it.
+SignHoverBoard < UIWidget
+  image-smooth: false
+  phantom: true
+  focusable: false
+
+// For a readable thing without a look of its own, and for a text too long for its look.
+SignHoverPlain < UIWidget
+  image-source: /images/ui/window_carved_headless
+  image-border: 8
+  phantom: true
+  focusable: false
+
+SignHoverIcon < UIWidget
+  image-smooth: false
+  image-source: images/icons
+  size: 34 34
+  phantom: true
+  focusable: false
+
+SignHoverLine < UILabel
+  text-auto-resize: true
+  text-align: topleft
+  phantom: true
+  focusable: false
