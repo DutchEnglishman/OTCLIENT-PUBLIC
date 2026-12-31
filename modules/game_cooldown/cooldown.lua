@@ -11,6 +11,9 @@ weatherPanel = nil
 
 local groups = {}
 local spells = {}
+local cooldownsVisible = false
+local boostsShown = false
+local weatherShown = false
 local tickEvent = nil
 
 local TIMER_FROM_MS = 3000
@@ -58,6 +61,7 @@ local function tick()
             entry.icon:destroy()
             spells[key] = nil
             refreshWeatherSeparator()
+            arrangeDock()
         else
             showProgress(entry, now)
             busy = true
@@ -134,6 +138,7 @@ local function startSpell(ms, runeClientId, words, name)
         entry = {icon = icon, rect = rect, timer = createTimer(icon, 'parent')}
         spells[name] = entry
         refreshWeatherSeparator()
+        arrangeDock()
     end
 
     local now = g_clock.millis()
@@ -170,13 +175,119 @@ local function clear()
     end
     spells = {}
     refreshWeatherSeparator()
+    arrangeDock()
+end
+
+-- "Classic + Gamewindow" (Mike, 30 Dec 2026): no strip above the chat. The tiles stand on the
+-- stone at the bottom of the left panel, the badges of game_globalboosts in a row above them.
+-- With that panel closed they are above the chat, as in the other looks.
+local DOCK_ROW = 23
+local DOCK_COLUMNS = 5
+local docked = false
+
+local function isDockWanted()
+    local interface = modules.game_interface
+    return interface.currentViewMode == interface.VIEW_GAMEWINDOW and interface.getLeftPanel():isOn()
+end
+
+local function placeConsole()
+    local console = modules.game_console.consolePanel
+    if not console then
+        return
+    end
+    if docked or not g_game.isOnline() then
+        console:removeAnchor(AnchorTop)
+        console:fill('parent')
+    else
+        console:addAnchor(AnchorTop, cooldownWindow:getId(), AnchorBottom)
+    end
+end
+
+-- The two lanes and the spell tiles, five in a row; a sixth starts a row below, so none is
+-- ever hidden.
+function arrangeDock()
+    if not docked then
+        return
+    end
+    local tiles = cooldownPanel:getChildren()
+    local rows = math.max(1, math.ceil(#tiles / DOCK_COLUMNS))
+    local badges = (boostsShown or weatherShown) and DOCK_ROW or 0
+    cooldownWindow:setHeight((cooldownsVisible and rows * DOCK_ROW or 0) + badges + 2)
+    cooldownWindow:getChildById('groupIconAttack'):setMarginTop(2 + badges)
+    cooldownWindow:getChildById('groupIconHealing'):setMarginTop(2 + badges)
+    cooldownPanel:setMarginTop(2 + badges)
+    cooldownPanel:setSize({ width = DOCK_COLUMNS * DOCK_ROW, height = rows * DOCK_ROW })
+    for index, tile in ipairs(tiles) do
+        tile:breakAnchors()
+        tile:addAnchor(AnchorTop, 'parent', AnchorTop)
+        tile:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+        tile:setMarginLeft((index - 1) % DOCK_COLUMNS * DOCK_ROW)
+        tile:setMarginTop(math.floor((index - 1) / DOCK_COLUMNS) * DOCK_ROW)
+    end
+end
+
+-- Called by game_interface when the view or the left panel changes.
+function updateDock()
+    local wanted = isDockWanted()
+    if wanted ~= docked then
+        docked = wanted
+        -- The tiles of a running cooldown come back with the next cast; the lanes go on.
+        for name, entry in pairs(spells) do
+            entry.icon:destroy()
+            spells[name] = nil
+        end
+        local interface = modules.game_interface
+        local separator = cooldownWindow:getChildById('separator')
+        local healing = cooldownWindow:getChildById('groupIconHealing')
+        if not docked then
+            placeConsole()
+        end
+        cooldownWindow:setParent(docked and interface.getRootPanel() or interface.getBottomPanel())
+        cooldownWindow:breakAnchors()
+        cooldownPanel:breakAnchors()
+        weatherPanel:breakAnchors()
+        if docked then
+            cooldownWindow:addAnchor(AnchorLeft, 'gameLeftPanel', AnchorLeft)
+            cooldownWindow:addAnchor(AnchorRight, 'gameLeftPanel', AnchorRight)
+            cooldownWindow:addAnchor(AnchorBottom, 'gameLeftPanel', AnchorBottom)
+            cooldownPanel:setLayout(UIAnchorLayout.create(cooldownPanel))
+            cooldownPanel:addAnchor(AnchorTop, 'parent', AnchorTop)
+            cooldownPanel:addAnchor(AnchorLeft, 'groupIconHealing', AnchorRight)
+            cooldownPanel:setMarginLeft(3)
+            cooldownPanel:setMarginBottom(0)
+            weatherPanel:addAnchor(AnchorTop, 'parent', AnchorTop)
+            weatherPanel:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+            weatherPanel:setHeight(20)
+        else
+            cooldownWindow:addAnchor(AnchorTop, 'parent', AnchorTop)
+            cooldownWindow:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+            cooldownWindow:addAnchor(AnchorRight, 'parent', AnchorRight)
+            cooldownWindow:getChildById('groupIconAttack'):setMarginTop(2)
+            healing:setMarginTop(2)
+            local layout = UIHorizontalLayout.create(cooldownPanel)
+            layout:setFitChildren(true)
+            cooldownPanel:setLayout(layout)
+            cooldownPanel:addAnchor(AnchorTop, 'parent', AnchorTop)
+            cooldownPanel:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+            cooldownPanel:addAnchor(AnchorLeft, 'separator', AnchorRight)
+            cooldownPanel:setMarginLeft(5)
+            cooldownPanel:setMarginTop(2)
+            cooldownPanel:setMarginBottom(2)
+            weatherPanel:addAnchor(AnchorTop, 'parent', AnchorTop)
+            weatherPanel:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+            weatherPanel:addAnchor(AnchorLeft, 'weatherSeparator', AnchorRight)
+        end
+        separator:setVisible(not docked and cooldownsVisible)
+        -- Room for one row under the windows in that panel.
+        interface.getLeftPanel():setPaddingBottom(docked and DOCK_ROW + 3 or 0)
+    end
+    refreshWeatherSeparator()
+    refreshVisibility()
+    placeConsole()
 end
 
 local function online()
-    local console = modules.game_console.consolePanel
-    if console then
-        console:addAnchor(AnchorTop, cooldownWindow:getId(), AnchorBottom)
-    end
+    updateDock()
 end
 
 local function offline()
@@ -230,10 +341,6 @@ function terminate()
     cooldownWindow:destroy()
 end
 
-local cooldownsVisible = false
-local boostsShown = false
-local weatherShown = false
-
 -- The strip also carries game_globalboosts' badges -- the shop boosts on its
 -- right, the weather after the spell tiles -- so it stays up while either runs,
 -- even with the spell cooldowns switched off.
@@ -241,12 +348,16 @@ function refreshVisibility()
     local visible = cooldownsVisible or boostsShown or weatherShown
     cooldownWindow:setVisible(visible)
     cooldownWindow:setHeight(visible and 24 or 0)
+    arrangeDock()
 end
 
 function setSpellCooldownsVisible(visible)
     cooldownsVisible = visible
     for _, id in ipairs({'groupIconAttack', 'progressRectAttack', 'groupIconHealing', 'progressRectHealing', 'separator', 'cooldownPanel'}) do
         cooldownWindow:getChildById(id):setVisible(visible)
+    end
+    if docked then
+        cooldownWindow:getChildById('separator'):setVisible(false)
     end
     refreshWeatherSeparator()
     refreshVisibility()
@@ -271,9 +382,9 @@ function refreshWeatherSeparator()
         return
     end
     local separator = cooldownWindow:getChildById('weatherSeparator')
-    local shown = weatherShown and cooldownsVisible and cooldownPanel:getChildCount() > 0
+    local shown = not docked and weatherShown and cooldownsVisible and cooldownPanel:getChildCount() > 0
     separator:setVisible(shown)
     separator:setWidth(shown and 2 or 0)
     separator:setMarginLeft(shown and 5 or 0)
-    weatherPanel:setMarginLeft(shown and 5 or 0)
+    weatherPanel:setMarginLeft(docked and 4 or shown and 5 or 0)
 end

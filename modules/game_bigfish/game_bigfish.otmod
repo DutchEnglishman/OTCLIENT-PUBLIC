@@ -1,0 +1,10 @@
+Module
+  name: game_bigfish
+  description: Big fish encounters - fish on the water and the fight bar (test build 3, 29 Dec 2026)
+  author: Shattered Realms
+  website: None
+  sandboxed: true
+  autoload: true
+  scripts: [ looks, bigfish ]
+  @onLoad: init()
+  @onUnload: terminate()

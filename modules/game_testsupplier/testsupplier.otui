@@ -1,0 +1,152 @@
+TestSupplierRow < UIWidget
+  height: 36
+  phantom: false
+  focusable: true
+  background-color: alpha
+
+  $hover !focus:
+    background-color: #ffffff12
+
+  $focus:
+    background-color: #ffffff28
+
+  UIItem
+    id: item
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    size: 32 32
+    virtual: true
+    phantom: true
+
+  Label
+    id: number
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+    width: 44
+    text-align: right
+    font: verdana-11px-antialised
+    color: #8a8a8a
+    phantom: true
+
+  Label
+    id: name
+    anchors.left: item.right
+    anchors.right: number.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    text-align: left
+    font: verdana-11px-antialised
+    color: $textBright
+    phantom: true
+
+MainWindow
+  id: testSupplierWindow
+  !text: tr('Test Supplier')
+  size: 400 500
+  @onEscape: modules.game_testsupplier.hide()
+
+  TextEdit
+    id: searchInput
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: kindBox.left
+    margin-top: 4
+    margin-right: 6
+    height: 20
+    max-length: 40
+
+  ComboBox
+    id: kindBox
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 4
+    width: 180
+
+  FlatPanel
+    id: listFrame
+    anchors.top: searchInput.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: status.top
+    margin-top: 6
+    margin-bottom: 6
+    phantom: true
+
+  ScrollablePanel
+    id: list
+    anchors.top: listFrame.top
+    anchors.left: listFrame.left
+    anchors.right: listScrollBar.left
+    anchors.bottom: listFrame.bottom
+    margin: 2
+    vertical-scrollbar: listScrollBar
+    layout: verticalBox
+    auto-focus: none
+
+  VerticalScrollBar
+    id: listScrollBar
+    anchors.top: listFrame.top
+    anchors.bottom: listFrame.bottom
+    anchors.right: listFrame.right
+    step: 36
+    pixels-scroll: true
+
+  Label
+    id: status
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: separator.top
+    margin-bottom: 6
+    height: 14
+    text-align: left
+    color: #9d9d9d
+
+  HorizontalSeparator
+    id: separator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: closeButton.top
+    margin-bottom: 8
+
+  Label
+    id: amountLabel
+    anchors.left: parent.left
+    anchors.verticalCenter: closeButton.verticalCenter
+    !text: tr('How many')
+    text-auto-resize: true
+
+  SpinBox
+    id: amount
+    anchors.left: amountLabel.right
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin-left: 6
+    width: 56
+
+  Button
+    id: maxButton
+    anchors.left: amount.right
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin-left: 4
+    width: 40
+    !text: tr('Max')
+    @onClick: modules.game_testsupplier.setMost()
+
+  Button
+    id: takeButton
+    anchors.left: maxButton.right
+    anchors.bottom: parent.bottom
+    margin-left: 10
+    width: 90
+    enabled: false
+    !text: tr('Take')
+    @onClick: modules.game_testsupplier.take()
+
+  Button
+    id: closeButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 60
+    !text: tr('Close')
+    @onClick: modules.game_testsupplier.hide()

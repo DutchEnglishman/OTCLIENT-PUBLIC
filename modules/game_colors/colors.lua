@@ -2587,6 +2587,8 @@ local function finishClassicSwitch()
     scheduleEvent(finish, 100)
 end
 
+local styleBox = nil
+
 local function buildOpacity(list)
     local block = g_ui.createWidget('ColorsOpacity', list)
     for _, slider in ipairs(OPACITY_SLIDERS) do
@@ -2596,23 +2598,73 @@ local function buildOpacity(list)
         widget.valueBar:setValue(value)
     end
 
-    -- Classic look: saved for init.lua, which picks the skin at every start, and
+    -- The look: 'classicLook' is saved for init.lua, which picks the skin at every
+    -- start, and the view (full screen or the gamewindow) for game_interface. Oak to
+    -- classic and back is
     -- switched live as well: the oak folder leaves (or rejoins) the search path,
     -- the picture cache is emptied and every UI module is reloaded, the way a
     -- language change reloads them, so styles and windows are built again in the
     -- new look while the player stays logged in. A restart always gives the clean
     -- look if a window did not rebuild. Turning it on makes the panels solid, the
     -- classic standard; the player can move the sliders again afterwards.
-    local classic = block:recursiveGetChildById('classicLook')
-    classic:setChecked(g_settings.getBoolean('classicLook'))
-    classic.onCheckChange = function(_, checked)
-        if checked == g_settings.getBoolean('classicLook') then
+    local interface = modules.game_interface
+    local choice = block:recursiveGetChildById('lookChoice')
+    choice:addOption(tr('Oak'), 'oak')
+    choice:addOption(tr('Classic'), 'classic')
+    choice:addOption(tr('Classic + Gamewindow'), 'gamewindow')
+    local function inUse()
+        if not g_settings.getBoolean('classicLook') then
+            return 'oak'
+        end
+        return interface.savedViewMode() == interface.VIEW_GAMEWINDOW and 'gamewindow' or 'classic'
+    end
+    choice:setCurrentOptionByData(inUse(), true)
+    local function switchTo(look)
+        local classic = look ~= 'oak'
+        local switch = classic ~= g_settings.getBoolean('classicLook')
+        g_settings.set('classicLook', classic)
+        local view = look == 'gamewindow' and interface.VIEW_GAMEWINDOW or interface.VIEW_FULLSCREEN
+        if switch then
+            -- The rebuild reads both settings. Switched at once, in game too; Settings
+            -- opens again on this page.
+            g_settings.set(interface.VIEW_MODE_SETTING, view)
+            g_settings.save()
+            switchClassicLook(classic)
+        else
+            interface.setViewMode(view)
+            g_settings.save()
+            choice:setCurrentOptionByData(look, true)
+        end
+    end
+
+    -- Asks first (Mike, 30 Dec 2026). The list keeps showing the style in use until then.
+    choice.onOptionChange = function(_, text, look)
+        if look == inUse() then
             return
         end
-        g_settings.set('classicLook', checked)
-        g_settings.save()
-        -- Switched at once, in game too; Settings opens again on this page.
-        switchClassicLook(checked)
+        scheduleEvent(function()
+            if not choice:isDestroyed() then
+                choice:setCurrentOptionByData(inUse(), true)
+            end
+        end, 1)
+        if styleBox then
+            styleBox:destroy()
+        end
+        local function close()
+            if styleBox then
+                styleBox:destroy()
+                styleBox = nil
+            end
+        end
+        local function accept()
+            close()
+            switchTo(look)
+        end
+        styleBox = displayGeneralBox(tr('Switch UI style'), tr('Do you want to switch to %s?', text), {
+            { text = tr('Switch'), callback = accept },
+            { text = tr('Cancel'), callback = close },
+            anchor = AnchorHorizontalCenter
+        }, accept, close)
     end
 end
 local profileStatusEvent = nil

@@ -16,7 +16,7 @@ local POLL_MS = 50
 -- The server is asked early, so the answer is there when the board may show.
 local ASK_MS = 150
 -- How long the mouse has to stay on a sign. Shorter is too much in a city.
-local SHOW_MS = 500
+local SHOW_MS = 250
 local CACHE_MS = 30000
 -- After this long a question the server never answered may be asked again.
 local RETRY_MS = 3000

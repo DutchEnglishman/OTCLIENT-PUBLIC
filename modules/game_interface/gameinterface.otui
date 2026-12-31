@@ -83,6 +83,20 @@ UIWidget
   anchors.fill: parent
   anchors.top: topMenu.bottom
 
+  // Behind the map in "Classic + Gamewindow": the stone around it, and the space
+  // fitGamewindow (gameinterface.lua) sizes the map to. Hidden in every other view.
+  UIWidget
+    id: gameWindowFrame
+    anchors.left: gameLeftExtraPanel.right
+    anchors.right: gameRightExtraPanel.left
+    anchors.top: parent.top
+    anchors.bottom: bottomSplitter.bottom
+    image-source: /images/ui/side_panel_metal
+    image-border: 4
+    focusable: false
+    phantom: true
+    visible: false
+
   GameMapPanel
     id: gameMapPanel
     anchors.left: gameLeftExtraPanel.right

@@ -103,3 +103,21 @@ creatures
     // Ember Drake (mount): the first 8 frames play while standing, 300 ms each, then 8 walking frames
     idle-frames: 8
     ticks-per-frame: 300
+  2223
+    // Emberwing: wings always moving (4 frames, also while standing), 120 ms each
+    ticks-per-frame: 120
+  2230
+    // Tainted Emberwing: wings always moving (4 frames, also while standing), 120 ms each
+    ticks-per-frame: 120
+  2231
+    // Corrupted Emberwing: wings always moving (4 frames, also while standing), 120 ms each
+    ticks-per-frame: 120
+  2222
+    // Frostwing: wings always moving (4 frames, also while standing), 120 ms each
+    ticks-per-frame: 120
+  2228
+    // Tainted Frostwing: wings always moving (4 frames, also while standing), 120 ms each
+    ticks-per-frame: 120
+  2229
+    // Corrupted Frostwing: wings always moving (4 frames, also while standing), 120 ms each
+    ticks-per-frame: 120

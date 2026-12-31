@@ -438,11 +438,11 @@ ColorsProfiles < UIWidget
       margin-left: 10
       color: $textDim
 
-// Panel opacity, last on the page: three Settings options (client_options) shown
+// Panel opacity: three Settings options (client_options) shown
 // here instead of on Graphics, also saved in the profile and its code. The sliders
 // are the options window's own OptionScaleScroll, so dragging one calls setOption.
 ColorsOpacity < UIWidget
-  height: 117
+  height: 146
   margin-top: 6
 
   Label
@@ -499,24 +499,43 @@ ColorsOpacity < UIWidget
       &minimumScrollValue: 0
       &maximumScrollValue: 100
 
-  // Classic look (Mike, 17 Dec 2026): the stock grey stone Tibia look instead of
-  // the oak skin. Read by init.lua at start, so it needs a restart.
+  // UI style (Mike, 17 and 30 Dec 2026): the oak skin, the stock grey stone Tibia look, or
+  // that one with the map in its own window. Filled and handled in colors.lua.
+  Label
+    id: styleTitle
+    !text: tr('UI style')
+    anchors.left: parent.left
+    anchors.top: equipmentRow.bottom
+    margin-top: 10
+    margin-left: 2
+    color: $textBright
+    text-auto-resize: true
+
   SmallReversedQtPanel
     id: classicRow
     anchors.left: parent.left
     anchors.right: parent.right
-    anchors.top: equipmentRow.bottom
-    margin-top: 3
-    height: 22
+    anchors.top: styleTitle.bottom
+    margin-top: 4
+    height: 30
 
-    QtCheckBox
-      id: classicLook
+    Label
+      id: styleLabel
       anchors.left: parent.left
-      anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
-      !text: tr('Classic look (old Tibia style)')
-      !tooltip: tr('The grey stone look of the old Tibia client instead of the dark wood. Turning it on also makes the panels solid (100%%); you can change the sliders after. The screen is rebuilt once when you switch.')
+      margin-left: 6
+      !text: tr('Style:')
       color: $textColor
+      text-auto-resize: true
+
+    QtComboBox
+      id: lookChoice
+      anchors.left: styleLabel.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 10
+      width: 170
+      mouse-scroll: false
+      !tooltip: tr('Oak: dark wood, the map fills the screen. Classic: the grey stone of the old Tibia client, the map fills the screen. Classic + Gamewindow: grey stone with the map in its own window and nothing over it, like the old client. You see the same squares in all three. Ctrl + . switches between the two classic ones.')
 
 // The block under the rows: one switch and sharing.
 ColorsExtras < UIWidget

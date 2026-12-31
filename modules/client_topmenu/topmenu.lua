@@ -234,7 +234,7 @@ function show()
     topMenu:show()
     topMenu:raise()
     topMenu:focus()
-    if modules.game_interface.currentViewMode == 2 then
+    if modules.game_interface.currentViewMode >= 2 then
         modules.game_interface.getRootPanel():addAnchor(AnchorTop, 'topMenu', AnchorBottom)
     end
 end
@@ -244,7 +244,7 @@ function online()
     loginBar:hide()
 
     addEvent(function()
-        if modules.game_interface.currentViewMode ~= 2 and g_game.isOnline() then
+        if modules.game_interface.currentViewMode < 2 and g_game.isOnline() then
             hide()
         end
         local showPing = modules.client_options.getOption('showPing')
@@ -274,6 +274,7 @@ function online()
         if not pingRow then
             return
         end
+        dockPing()
 
         -- The rows sit in a verticalBox that skips invisible children, so
         -- hiding the fps row is what pulls the ping line up into its place
@@ -284,6 +285,36 @@ function online()
         local showFps = modules.client_options.getOption('showFps')
         fpsRow:setVisible(showFps)
     end)
+end
+
+-- "Classic + Gamewindow" keeps the map empty, so the fps and lag lines stand at the top of the
+-- left side panel there. Everywhere else, and when that panel is closed, they are on the map.
+local pingDock = nil
+
+function dockPing()
+    if not PingWidget then
+        return
+    end
+    local interface = modules.game_interface
+    local docked = interface.currentViewMode == interface.VIEW_GAMEWINDOW and interface.getLeftPanel():isOn()
+    if docked then
+        if not pingDock then
+            pingDock = g_ui.createWidget('PhantomMiniWindow')
+            pingDock:setId('pingDock')
+            pingDock:setDraggable(false)
+            pingDock:setHeight(42)
+            interface.getLeftPanel():insertChild(1, pingDock)
+        end
+        PingWidget:setParent(pingDock)
+    else
+        PingWidget:setParent(interface.getMapPanel())
+        if pingDock then
+            pingDock:destroy()
+            pingDock = nil
+        end
+    end
+    PingWidget:addAnchor(AnchorTop, 'parent', AnchorTop)
+    PingWidget:addAnchor(AnchorLeft, 'parent', AnchorLeft)
 end
 
 function offline()

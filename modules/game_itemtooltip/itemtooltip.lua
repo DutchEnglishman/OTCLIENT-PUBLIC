@@ -167,9 +167,19 @@ local STATS_PER_ROW = 3
 -- are then skipped.
 local IMPLICIT_TAG = 'M'
 -- Shown behind the line while Alt is held. Fixed lines ('f') are no roll and get none.
-local IMPLICIT_RARITY_TAGS = { c = '(C)', r = '(R)', v = '(L)', u = '(U)' }
+local IMPLICIT_RARITY_TAGS = { c = '(C)', r = '(R)', v = '(L)', u = '(U)',
+    -- A line's tier, on items from V1.14 on (ImplicitsConfig.tierCodes on the server).
+    a = '(T1)', b = '(T2)', d = '(T3)', e = '(T4)', g = '(T5)', h = '(T6)', i = '(T7)', j = '(T8)', k = '(T9)', l = '(T10)' }
+-- One T per M line, same order: what the line does ("-" = nothing), under it while Alt
+-- is held. Broken into rows of this many characters, so it never sets the width alone.
+local IMPLICIT_TEXT_TAG = 'T'
+local IMPLICIT_TEXT_LENGTH = 58
 local IMPLICIT_NEGATIVE_COLOR = '#FF4A4A'
 local IMPLICIT_INACTIVE_COLOR = '#808080'
+-- The tier behind a line, apart from its value; and with Alt the room above every
+-- implicit after the first, so a line and its text stay together.
+local IMPLICIT_TIER_COLOR = '#C8C8D0'
+local IMPLICIT_ALT_GAP = 6
 -- Air on each side of a bar.
 local STAT_DIVIDER_GAP = 4
 
@@ -374,6 +384,24 @@ local function parseSections(payload)
     return sections, rarityId, weight
 end
 
+-- Rows of at most `length` characters, broken between words, the last ones about as
+-- long as the first so no single word hangs below the rest.
+local function wrapText(text, length)
+    local rows = math.ceil(#text / length)
+    local target = math.min(length, math.ceil(#text / rows) + 6)
+    local pieces, current = {}, ''
+    for word in text:gmatch('%S+') do
+        if current ~= '' and #current + 1 + #word > target then
+            pieces[#pieces + 1] = current
+            current = word
+        else
+            current = current == '' and word or current .. ' ' .. word
+        end
+    end
+    pieces[#pieces + 1] = current
+    return pieces
+end
+
 -- "Critical Chance: +2%" -> 'Critical Chance:', '+2%'. Every line that has a
 -- value is written in this shape by the server (data/tooltip/tooltip_core.lua);
 -- the ones that read as whole sentences carry no ": " and come back nil, which
@@ -534,7 +562,7 @@ local function rowHeight(row)
         return row.cells[row.first].widget:getHeight()
     end
     if row.parts then
-        return row.parts[1].widget:getHeight()
+        return row.parts[1].widget:getHeight() + (row.topGap or 0)
     end
 
     return (row.entry or row.label).widget:getHeight()
@@ -695,7 +723,7 @@ local function drawTooltip(target, payload, item, alt, liveSockets)
                             parts[1] = createOutlinedLabel(label, color)
                         end
                         if alt and IMPLICIT_RARITY_TAGS[code] then
-                            parts[#parts + 1] = createOutlinedLabel(IMPLICIT_RARITY_TAGS[code], color)
+                            parts[#parts + 1] = createOutlinedLabel(IMPLICIT_RARITY_TAGS[code], IMPLICIT_TIER_COLOR)
                         end
                         if inactive == '1' then
                             parts[#parts + 1] = createOutlinedLabel('(inactive)', IMPLICIT_INACTIVE_COLOR)
@@ -705,7 +733,17 @@ local function drawTooltip(target, payload, item, alt, liveSockets)
                             width = width + part.widget:getWidth()
                         end
                         contentWidth = math.max(contentWidth, width)
-                        groupRows[#groupRows + 1] = { parts = parts, width = width }
+                        groupRows[#groupRows + 1] = { parts = parts, width = width,
+                            topGap = alt and index > 1 and IMPLICIT_ALT_GAP or 0 }
+
+                        local detail = alt and (sections[IMPLICIT_TEXT_TAG] or {})[index]
+                        if detail and detail ~= '-' then
+                            for _, piece in ipairs(wrapText(detail, IMPLICIT_TEXT_LENGTH)) do
+                                local entry = createOutlinedLabel(piece, ATTRIBUTE_DETAIL_COLOR)
+                                contentWidth = math.max(contentWidth, entry.widget:getWidth())
+                                groupRows[#groupRows + 1] = { entry = entry }
+                            end
+                        end
                     end
                 elseif tag == STATS_TAG then
                     local cells = {}
@@ -1025,7 +1063,7 @@ local function drawTooltip(target, payload, item, alt, liveSockets)
         elseif row.parts then
             local x = PADDING + math.floor((contentWidth - row.width) / 2)
             for _, part in ipairs(row.parts) do
-                placeOutlinedLabel(part, x, y)
+                placeOutlinedLabel(part, x, y + (row.topGap or 0))
                 x = x + part.widget:getWidth() + getColumnGap()
             end
             y = y + rowHeight(row)

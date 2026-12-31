@@ -139,10 +139,11 @@ HuntingTaskCreature < UIWidget
     id: name
     font: verdana-11px-monochrome
     color: $textColor
-    text-align: center
+    text-align: top
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.top: creatureBox.bottom
+    anchors.bottom: parent.bottom
     margin-top: 2
     phantom: true
 
@@ -178,7 +179,7 @@ HuntingTaskTab < Button
 HuntingTasksWindow < MainWindow
   id: huntingTasksWindow
   !text: tr('Hunting Tasks')
-  size: 760 560
+  size: 760 616
   @onEscape: modules.game_huntingtasks.hide()
 
   HuntingTaskTab

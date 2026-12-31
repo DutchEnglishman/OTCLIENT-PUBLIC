@@ -85,6 +85,18 @@ UIWidget
     height: 22
   
     OptionCheckBox
+      id: npcChatTab
+      !text: tr('NPC chat: NPCs answer in the NPCs tab')
+      !tooltip: tr('On: the answers of NPCs go to the NPCs tab, and when you click a blue word nobody sees you say it. Off: the answers go to Local Chat, and your character says a clicked word out loud.')
+
+  SmallReversedQtPanel
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: prev.bottom
+    margin-top: 7
+    height: 22
+  
+    OptionCheckBox
       id: showPrivateMessagesOnScreen
       !text: tr('Show private messages on screen')
 

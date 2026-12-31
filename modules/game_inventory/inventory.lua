@@ -788,6 +788,11 @@ function toggle()
     end
 end
 
+-- For the icon row under it (game_widgets).
+function getEquipmentWindow()
+    return inventoryController.ui
+end
+
 function toggleAdventurerStyle(hasBlessing)
     for slot, getSlotInfo in pairs(getSlotPanelBySlot) do
         local ui = getInventoryUi()

@@ -1,0 +1,85 @@
+BigFishBar < UIWidget
+  phantom: true
+  focusable: false
+  size: 360 92
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.horizontalCenter: parent.horizontalCenter
+  background-color: #00000099
+  border-width: 1
+  border-color: #3c3c3c
+  padding: 6
+
+  Label
+    id: title
+    phantom: true
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    color: #e8e8e8
+    font: verdana-11px-rounded
+    text: Big fish!
+
+  UIWidget
+    id: track
+    phantom: true
+    height: 26
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: title.bottom
+    margin-top: 3
+    background-color: #1a1a1a
+    border-width: 1
+    border-color: #5a5a5a
+
+  UIWidget
+    id: zone
+    phantom: true
+    height: 24
+    anchors.top: track.top
+    anchors.left: track.left
+    margin-top: 1
+    background-color: #2fbf4a99
+
+  UIItem
+    id: fish
+    phantom: true
+    virtual: true
+    size: 32 32
+    anchors.top: track.top
+    anchors.left: track.left
+    margin-top: -3
+
+  UIWidget
+    id: ringTrack
+    phantom: true
+    height: 8
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: track.bottom
+    margin-top: 5
+    background-color: #1a1a1a
+    border-width: 1
+    border-color: #5a5a5a
+
+  UIWidget
+    id: ring
+    phantom: true
+    height: 6
+    anchors.top: ringTrack.top
+    anchors.left: ringTrack.left
+    margin-top: 1
+    margin-left: 1
+    background-color: #e0a030
+
+  Label
+    id: hint
+    phantom: true
+    anchors.top: ringTrack.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    text-align: center
+    color: #c8c8c8
+    font: verdana-11px-rounded
+    text: Hold left click: left  -  Let go: right

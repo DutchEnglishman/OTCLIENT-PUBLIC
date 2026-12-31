@@ -149,6 +149,15 @@ local function stop()
   return true
 end
 
+-- A walk key stops the fishing (Mike, 31 Dec 2026). The cast is spent, like a miss.
+local function onWalkKey()
+  if not current or current.stopped then
+    return
+  end
+  send({t = 'cancel', id = current.id})
+  close()
+end
+
 -- Pushed in front of the map's own handlers: while the pointer runs, a click stops it and
 -- does nothing else (no walk, no use), and its release is swallowed with it.
 local function onMapPress()
@@ -249,6 +258,7 @@ function init()
   connect(mapPanel, {onMousePress = onMapPress, onMouseRelease = onMapRelease}, true)
   connect(g_game, {onGameEnd = close})
   connect(g_game, {onGameEnd = clearCasts})
+  connect(g_game, {onWalkKey = onWalkKey})
   ProtocolGame.registerExtendedOpcode(OPCODE, onExtendedOpcode)
 end
 
@@ -256,6 +266,7 @@ function terminate()
   disconnect(mapPanel, {onMousePress = onMapPress, onMouseRelease = onMapRelease})
   disconnect(g_game, {onGameEnd = close})
   disconnect(g_game, {onGameEnd = clearCasts})
+  disconnect(g_game, {onWalkKey = onWalkKey})
   ProtocolGame.unregisterExtendedOpcode(OPCODE, onExtendedOpcode)
   close()
   clearCasts()

@@ -47,6 +47,22 @@ local DEV_ORDER = {
     'terminalButton',
 }
 
+-- "Classic + Gamewindow": the row of small icons under the equipment (Mike, 30 Dec 2026).
+-- Mirrors as well, by the same ids; the rest is behind the Menus button.
+local ROW_ORDER = {
+    'skillsButton',
+    'battleButton',
+    'vipListButton',
+    'huntingTasksTrackerButton',
+    'questLogButton',
+    'CyclopediaButton',
+    'trainerButton',
+}
+local ROW_HEIGHT = 28
+local ROW_SPACING = 4
+local iconRow = nil
+local rowMirrors = {}
+
 local widgetsWindow = nil
 local widgetsButton = nil
 local iconGrid = nil
@@ -96,7 +112,7 @@ local function collectSources()
         return list
     end
 
-    return pick(MENU_ORDER), pick(DEV_ORDER)
+    return pick(MENU_ORDER), pick(DEV_ORDER), pick(ROW_ORDER)
 end
 
 local function createMirror(id, source, grid)
@@ -129,6 +145,62 @@ local function createMirror(id, source, grid)
     end
 
     return mirror
+end
+
+-- Fills the row under the equipment: centred, 20 px icons with 4 px between.
+local function syncIconRow(sources)
+    if not iconRow or iconRow:isDestroyed() then
+        return
+    end
+    local left = math.floor((iconRow:getWidth() - #sources * (CELL_SIZE + ROW_SPACING) + ROW_SPACING) / 2)
+    local wanted = {}
+    for index, source in ipairs(sources) do
+        local id = source:getId()
+        wanted[id] = true
+        local mirror = rowMirrors[id]
+        if not mirror or mirror:isDestroyed() then
+            mirror = createMirror(id, source, iconRow)
+            mirror:addAnchor(AnchorTop, 'parent', AnchorTop)
+            mirror:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+            mirror:setMarginTop(4)
+            rowMirrors[id] = mirror
+        end
+        mirror:setMarginLeft(left + (index - 1) * (CELL_SIZE + ROW_SPACING))
+        mirror:setOn(source:isOn())
+    end
+    for id, mirror in pairs(rowMirrors) do
+        if not wanted[id] then
+            if not mirror:isDestroyed() then
+                mirror:destroy()
+            end
+            rowMirrors[id] = nil
+        end
+    end
+end
+
+-- game_interface turns the row on for the gamewindow and off again.
+function setIconRow(active)
+    if not active then
+        if iconRow and not iconRow:isDestroyed() then
+            iconRow:destroy()
+        end
+        iconRow = nil
+        rowMirrors = {}
+        return
+    end
+    if not iconRow or iconRow:isDestroyed() then
+        iconRow = g_ui.createWidget('PhantomMiniWindow')
+        iconRow:setId('gamewindowIcons')
+        iconRow:setDraggable(false)
+        iconRow:setHeight(ROW_HEIGHT)
+        local equipment = modules.game_inventory.getEquipmentWindow()
+        local panel = equipment:getParent()
+        if not panel or panel:getClassName() ~= 'UIMiniWindowContainer' then
+            panel = modules.game_interface.getRightPanel()
+        end
+        panel:insertChild(panel:hasChild(equipment) and panel:getChildIndex(equipment) + 1 or 1, iconRow)
+    end
+    addEvent(syncMirrors)
 end
 
 -- Everything between the window's top edge and the grid, plus everything below
@@ -192,7 +264,8 @@ syncMirrors = function()
         return
     end
 
-    local menuSources, devSources = collectSources()
+    local menuSources, devSources, rowSources = collectSources()
+    syncIconRow(rowSources)
 
     local wanted = {}
     for _, source in ipairs(menuSources) do
@@ -296,6 +369,7 @@ function offline()
         syncEvent = nil
     end
     clearMirrors()
+    setIconRow(false)
 end
 
 function init()

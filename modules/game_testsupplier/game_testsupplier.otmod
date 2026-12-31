@@ -1,0 +1,10 @@
+Module
+  name: game_testsupplier
+  description: The Test Supplier's window, every item of the test server
+  author: Shattered Realms
+  website: None
+  sandboxed: true
+  autoload: true
+  scripts: [ testsupplier ]
+  @onLoad: init()
+  @onUnload: terminate()

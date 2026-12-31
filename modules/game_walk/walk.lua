@@ -177,6 +177,10 @@ local function walk(dir)
         return
     end
 
+    -- A walk key was pressed, whether the step can be made or not: walking away stops
+    -- fishing (game_fishing, game_bigfish).
+    signalcall(g_game.onWalkKey, dir)
+
     local sentDir = dir
     if g_clock.millis() < reversedUntil then
         dir = REVERSED_DIRS[dir] or dir

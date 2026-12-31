@@ -177,12 +177,22 @@ local transparentChatColor = '#ffffff44'
 -- Option: show underline/dots for highlighted text in console
 local showHighlightedUnderline = false
 
+-- Only over the map: in "Classic + Gamewindow" nothing lies behind the chat, so there it is
+-- always solid stone.
+local function consoleColor()
+    local interface = modules.game_interface
+    if transparentChatEnabled and interface.currentViewMode ~= interface.VIEW_GAMEWINDOW then
+        return transparentChatColor
+    end
+    return 'white'
+end
+
 local function applyConsoleTransparency()
     if not consolePanel then
         return
     end
 
-    local color = transparentChatEnabled and transparentChatColor or 'white'
+    local color = consoleColor()
     if gameBottomPanel then
         gameBottomPanel:setImageColor(color)
     end
@@ -281,9 +291,9 @@ function consoleController:onInit()
     serverTab = addTab(tr('Server Log'), false)
 
     local clientVersion = g_game.getClientVersion()
-    if clientVersion >= 820 then
-        local tab = addTab('NPCs', false)
-        tab.npcChat = true
+    -- Here and not at login, so it stands right behind Server Log.
+    if npcChatInOwnTab() then
+        ensureNpcTab()
     end
 
     readOnlyPanel = consolePanel:getChildById('readOnlyPanel')
@@ -991,7 +1001,7 @@ function addTab(name, focus)
     if tab.tabPanel then
         local consoleBuffer = tab.tabPanel:getChildById('consoleBuffer')
         if consoleBuffer then
-            consoleBuffer:setImageColor(transparentChatEnabled and transparentChatColor or 'white')
+            consoleBuffer:setImageColor(consoleColor())
         end
     end
 
@@ -1092,6 +1102,48 @@ function ensureLootTab()
     return tab
 end
 
+-- NPC chat (Mike, 30 Dec 2026). On: an NPC's answers go to the NPCs tab, which lights up like
+-- any tab with a new message, and a clicked keyword is sent to the NPC alone without a line of
+-- your own. Off: no NPCs tab, the answers stand in Local Chat and a clicked keyword is said out
+-- loud. What an NPC calls out to everybody is normal speech and stays in Local Chat either way.
+function npcChatInOwnTab()
+    return modules.client_options.getOption('npcChatTab') ~= false
+end
+
+function ensureNpcTab()
+    local tab = getTab('NPCs')
+    if not tab then
+        tab = addTab('NPCs', false)
+        tab.npcChat = true
+    end
+    return tab
+end
+
+-- The setting was changed (client_options), or the character came online.
+-- client_options passes the new value: it is stored only after this.
+function updateNpcChat(value)
+    if not consoleTabBar then
+        return
+    end
+    if value == nil then
+        value = npcChatInOwnTab()
+    end
+    if value then
+        if g_game.isOnline() then
+            ensureNpcTab()
+        end
+        return
+    end
+    local tab = getTab('NPCs')
+    if tab then
+        channels['NPCs'] = nil
+        if getCurrentTab() == tab then
+            consoleTabBar:selectTab(defaultTab)
+        end
+        consoleTabBar:removeTab(tab)
+    end
+end
+
 function addPrivateChannel(receiver)
     channels[receiver] = receiver
     return addTab(receiver, true)
@@ -1100,8 +1152,8 @@ end
 function addPrivateText(text, speaktype, name, isPrivateCommand, creatureName)
     local focus = false
     if speaktype.npcChat then
-        name = 'NPCs'
-        focus = true
+        addTabText(text, speaktype, ensureNpcTab(), creatureName)
+        return
     end
 
     local privateTab = getTab(name)
@@ -1409,6 +1461,12 @@ end
 -- An NPC that answers in normal speech is talked to in Local Chat, so its
 -- keywords are said there rather than in an NPCs tab it never opened.
 function onConsoleTextClicked(widget, text)
+    if npcChatInOwnTab() then
+        -- The server does not read the name, but the client sends nothing without one.
+        g_game.talkPrivate(MessageModes.NpcTo, 'NPCs', text)
+        return
+    end
+
     local npcTab = consoleTabBar:getTab("NPCs")
     if widget.npcSay or not npcTab then
         sendMessage(text, defaultTab)
@@ -2052,6 +2110,10 @@ function onTalk(name, level, mode, message, channelId, creaturePos)
     end
 
     local isNpcMode = (mode == MessageModes.NpcFromStartBlock or mode == MessageModes.NpcFrom)
+    -- NPC chat off: the answer is shown as normal speech in Local Chat.
+    if isNpcMode and not ignoreNpcMessages and not npcChatInOwnTab() then
+        mode, level, channelId, isNpcMode = MessageModes.Say, 0, 0, false
+    end
     -- The server answers as normal speech (the selfSay wrapper in its
     -- data/npc/lib/npc.lua) and sends level 0 for every speaker that is not a
     -- player (ProtocolGame::sendCreatureSay), so a level-0 Say is an NPC.
@@ -2111,10 +2173,11 @@ function onTalk(name, level, mode, message, channelId, creaturePos)
             else
                 staticMessage = staticMessage:gsub("{([^},]*)[^}]*}", "%1")
             end
-            staticText:setColor(speaktype.color)
+            staticText:setColor(SpeakTypesSettings.say.color)
         end
 
-        staticText:addMessage(name, mode, staticMessage)
+        -- Above its head an NPC looks the same with the NPC chat on and off.
+        staticText:addMessage(name, isNpcMode and MessageModes.Say or mode, staticMessage)
         g_map.addStaticText(staticText, creaturePos)
     end
 
@@ -2301,7 +2364,7 @@ function onChannelList(channelList)
         end
     end
 
-    if not hasNpcChannel then
+    if not hasNpcChannel and npcChatInOwnTab() then
         table.insert(channelList, { 0, 'NPCs' })
     end
 
@@ -2604,6 +2667,7 @@ function onClickIgnoreButton()
 end
 
 function consoleController:onGameStart()
+    updateNpcChat()
     consoleTabBar:selectTab(defaultTab)
 
     local clientVersion = g_game.getClientVersion()
@@ -2702,6 +2766,9 @@ function setExtendedView(bool)
         consolePanel:getChildById('extendedViewTransparent'):hide()
         gameBottomPanel:show(true)
         destroyButtonChat()
+    end
+    if transparentChatEnabled or not bool then
+        applyConsoleTransparency()
     end
     gameBottomPanel:setDraggable(false)
 end

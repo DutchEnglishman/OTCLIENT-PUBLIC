@@ -30,6 +30,20 @@ currentViewMode = 0
 -- Width and height must stay odd (MapView::setVisibleDimension rejects even).
 VIEW_DIMENSION = { width = 29, height = 15 }
 VIEW_MODE_SETTING = 'gameViewMode'
+-- View modes 0 and 1 are the old between-the-panels views; nothing picks them any more, but
+-- show() still passes through 0 at every login.
+-- 2: the map fills the screen and everything is drawn over it (Oak and Classic).
+VIEW_FULLSCREEN = 2
+-- 3: "Classic + Gamewindow" (Mike, 30 Dec 2026): the map in its own window between the side
+-- panels, the chat under it and nothing over it, like the old client. It shows exactly the
+-- squares the full screen shows on the same monitor (fitGamewindow), so neither look sees more.
+VIEW_GAMEWINDOW = 3
+-- The least room the chat keeps under the map there, the action bars not counted.
+local GAMEWINDOW_CHAT_HEIGHT = 170
+local gameWindowFrame = nil
+local gamewindowActive = false
+-- The splitter's own margin while the gamewindow moves it, so that is what gets saved.
+local splitterMarginOutside = nil
 leftIncreaseSidePanels = nil
 leftDecreaseSidePanels = nil
 rightIncreaseSidePanels = nil
@@ -244,6 +258,8 @@ function init()
 
     bottomSplitter = gameRootPanel:getChildById('bottomSplitter')
     gameMapPanel = gameRootPanel:getChildById('gameMapPanel')
+    gameWindowFrame = gameRootPanel:getChildById('gameWindowFrame')
+    connect(gameWindowFrame, { onGeometryChange = fitGamewindow })
     gameRightPanel = gameRootPanel:getChildById('gameRightPanel')
     gameMainRightPanel = gameRootPanel:getChildById('gameMainRightPanel') or gameRightPanel
     gameRightExtraPanel = gameRootPanel:getChildById('gameRightExtraPanel')
@@ -251,6 +267,7 @@ function init()
     gameLeftPanel = gameRootPanel:getChildById('gameLeftPanel')
     gameBottomPanel = gameRootPanel:getChildById('gameBottomPanel')
     gameTopPanel = gameRootPanel:getChildById('gameTopPanel')
+    connect(gameTopPanel, { onGeometryChange = fitGamewindow }) -- the stats bar above the map
     gameBottomStatsBarPanel = gameRootPanel:getChildById('gameBottomStatsBarPanel')
     gameBottomPanel:getChildById('bottomResizeBorder'):setMinimum(getMinimumChatHeight())
 
@@ -534,7 +551,7 @@ function show()
         -- (first login, many competing init events) usually lost the race
         -- harmlessly; a warm relog (fewer competing events) usually won it,
         -- shrinking the view back to the default the very next login.
-        if currentViewMode == 2 then
+        if currentViewMode >= VIEW_FULLSCREEN then
             return
         end
 
@@ -566,7 +583,7 @@ function show()
     -- buttons already moved (they're no longer children of the options/
     -- specials panels by then) and catches any stragglers.
     scheduleEvent(function()
-        if currentViewMode == 2 then
+        if currentViewMode >= VIEW_FULLSCREEN then
             modules.game_mainpanel.toggleExtendedViewButtons(true)
 
             -- Backstop only, and normally a no-op now.
@@ -621,7 +638,7 @@ end
 
 function save()
     local settings = {}
-    settings.splitterMarginBottom = bottomSplitter:getMarginBottom()
+    settings.splitterMarginBottom = splitterMarginOutside or bottomSplitter:getMarginBottom()
     g_settings.setNode('game_interface', settings)
 end
 
@@ -786,7 +803,7 @@ function updateStretchShrink()
     -- before the 500ms re-assert at the end of show() put it back, because
     -- setVisibleDimension does not resize the map widget and so never triggers
     -- the gameMapPanel geometry handler that would have caught it sooner.
-    if currentViewMode ~= 2 and clientOptions and clientOptions.getOption
+    if currentViewMode < VIEW_FULLSCREEN and clientOptions and clientOptions.getOption
         and clientOptions.getOption('dontStretchShrink') and not alternativeView then
         gameMapPanel:setVisibleDimension(VIEW_DIMENSION)
     end
@@ -2258,20 +2275,31 @@ function findContentPanelAvailable(child, minContentHeight, exclude)
     return gameRightPanel ~= exclude and gameRightPanel or nil
 end
 
+-- Ctrl+. switches between Classic and Classic + Gamewindow. Oak is always full screen, so
+-- there it does nothing.
 function nextViewMode()
-    setupViewMode((currentViewMode + 1) % 3)
-    g_settings.set(VIEW_MODE_SETTING, currentViewMode)end
+    if not g_settings.getBoolean('classicLook') then
+        return
+    end
+    setViewMode(currentViewMode == VIEW_GAMEWINDOW and VIEW_FULLSCREEN or VIEW_GAMEWINDOW)
+end
 
--- Extended view (2) until the player picks another mode with Ctrl+.
+-- Saves the mode and, in game, shows it.
+function setViewMode(mode)
+    g_settings.set(VIEW_MODE_SETTING, mode)
+    if g_game.isOnline() then
+        setupViewMode(mode)
+    end
+end
+
+-- Full screen until the player picks the gamewindow. Whoever still has 0 or 1 saved (the old
+-- Ctrl+. views, the map between the panels) gets the gamewindow in the classic look and full
+-- screen in oak.
 function savedViewMode()
-    if not g_settings.exists(VIEW_MODE_SETTING) then
-        return 2
+    if not g_settings.exists(VIEW_MODE_SETTING) or not g_settings.getBoolean('classicLook') then
+        return VIEW_FULLSCREEN
     end
-    local mode = g_settings.getNumber(VIEW_MODE_SETTING)
-    if mode ~= 0 and mode ~= 1 and mode ~= 2 then
-        return 2
-    end
-    return mode
+    return g_settings.getNumber(VIEW_MODE_SETTING) == VIEW_FULLSCREEN and VIEW_FULLSCREEN or VIEW_GAMEWINDOW
 end
 
 -- Holds the extended view at 27x15 -- 13 tiles either side of the player.
@@ -2294,7 +2322,7 @@ end
 local reassertingView = false
 
 function enforceExtendedView()
-    if reassertingView or currentViewMode ~= 2 or not gameMapPanel then
+    if reassertingView or currentViewMode < VIEW_FULLSCREEN or not gameMapPanel then
         return
     end
 
@@ -2346,6 +2374,9 @@ function setupViewMode(mode)
         gameLeftExtraPanel:setMarginTop(0)
         gameBottomPanel:setImageColor('white')
     end
+    if gamewindowActive and mode ~= VIEW_GAMEWINDOW then
+        leaveGamewindow()
+    end
 
     if mode == 2 then
         gameMapPanel:fill('parent')
@@ -2363,6 +2394,9 @@ function setupViewMode(mode)
         gameLeftExtraPanel:setOn(modules.client_options.getOption('showLeftExtraPanel'))
         gameMapPanel:setOn(true)
         gameBottomPanel:setImageColor('#ffffff88')
+    elseif mode == VIEW_GAMEWINDOW then
+        gameRootPanel:fill('parent')
+        gameMapPanel:setOn(true)
     else
         -- Between the outermost open side panels: a closed panel is 0 wide and
         -- the extra panels are chained onto the main ones (gameinterface.otui).
@@ -2379,10 +2413,12 @@ function setupViewMode(mode)
     -- Between the side panels the map is letterboxed to keep every tile; the
     -- extended view fills the whole screen instead, so a monitor narrower than
     -- 29:15 crops the outer columns rather than showing bars above and below.
-    if mode == 2 then
+    --
+    -- The gamewindow crops the same way: its box has the shape of the full screen.
+    if mode >= VIEW_FULLSCREEN then
         gameMapPanel:setLimitVisibleDimension(false)
     end
-    gameMapPanel:setKeepAspectRatio(mode ~= 2)
+    gameMapPanel:setKeepAspectRatio(mode < VIEW_FULLSCREEN)
     gameMapPanel:setLimitVisibleRange(mode ~= 0)
     -- The widget recomputes the tile count from the zoom on every zoom change,
     -- so the zoom must stay equal to the view's height.
@@ -2393,7 +2429,133 @@ function setupViewMode(mode)
     currentViewMode = mode
     gameMapPanel:setFloorViewMode(0)
     applyExtendedViewLayout(mode == 2)
+    if mode == VIEW_GAMEWINDOW then
+        enterGamewindow()
+    end
     applyActionBarTransparency()
+end
+
+-- What the other modules do in both views that have no top bar and no old options panel.
+local function setPanelsExtended(extended)
+    modules.game_minimap.extendedView(extended)
+    modules.game_healthinfo.extendedView(extended)
+    modules.game_inventory.extendedView(extended)
+    modules.client_topmenu.extendedView(extended)
+    modules.game_mainpanel.toggleExtendedViewButtons(extended)
+end
+
+-- The gamewindow: the right panel keeps its full height, the other side panels end where the
+-- chat begins, and the chat runs under them from the left edge to the right panel.
+function enterGamewindow()
+    if gamewindowActive then
+        return
+    end
+    gamewindowActive = true
+    splitterMarginOutside = bottomSplitter:getMarginBottom()
+
+    for _, button in ipairs({ leftIncreaseSidePanels, leftDecreaseSidePanels,
+        rightIncreaseSidePanels, rightDecreaseSidePanels }) do
+        button:hide()
+    end
+
+    bottomSplitter:setMarginRight(0)
+    for _, widget in ipairs({ bottomSplitter, gameBottomStatsBarPanel }) do
+        widget:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+        widget:addAnchor(AnchorRight, 'gameRightPanel', AnchorLeft)
+    end
+    gameBottomPanel:addAnchor(AnchorLeft, 'bottomSplitter', AnchorLeft)
+    gameBottomPanel:addAnchor(AnchorRight, 'bottomSplitter', AnchorRight)
+    for _, panel in ipairs({ gameLeftPanel, gameLeftExtraPanel, gameRightExtraPanel }) do
+        panel:addAnchor(AnchorBottom, 'bottomSplitter', AnchorBottom)
+    end
+
+    gameWindowFrame:show()
+    gameMapPanel:breakAnchors()
+    gameMapPanel:addAnchor(AnchorTop, 'gameTopPanel', AnchorBottom)
+    gameMapPanel:addAnchor(AnchorHorizontalCenter, 'gameWindowFrame', AnchorHorizontalCenter)
+    fitGamewindow()
+
+    addEvent(function()
+        if not gamewindowActive then
+            return
+        end
+        modules.game_console.setExtendedView(false)
+        setPanelsExtended(true)
+        modules.client_topmenu.dockPing()
+        modules.game_cooldown.updateDock()
+        modules.game_widgets.setIconRow(true)
+        fitGamewindow()
+    end)
+end
+
+-- Back to the anchors of gameinterface.otui; setupViewMode places the map itself.
+function leaveGamewindow()
+    gamewindowActive = false
+    gameWindowFrame:hide()
+
+    bottomSplitter:setMarginRight(1)
+    -- The side panels first: they hang on the splitter, and the splitter goes back to hanging on them.
+    for _, panel in ipairs({ gameLeftPanel, gameLeftExtraPanel, gameRightExtraPanel }) do
+        panel:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+    end
+    for _, widget in ipairs({ bottomSplitter, gameBottomStatsBarPanel, gameBottomPanel }) do
+        widget:addAnchor(AnchorLeft, 'gameLeftExtraPanel', AnchorRight)
+        widget:addAnchor(AnchorRight, 'gameRightExtraPanel', AnchorLeft)
+    end
+    bottomSplitter:setMarginBottom(splitterMarginOutside)
+    splitterMarginOutside = nil
+
+    gameMapPanel:breakAnchors()
+    gameMapPanel:addAnchor(AnchorTop, 'gameTopPanel', AnchorBottom)
+    gameMapPanel:addAnchor(AnchorBottom, 'bottomSplitter', AnchorBottom)
+    for _, button in ipairs({ leftIncreaseSidePanels, leftDecreaseSidePanels,
+        rightIncreaseSidePanels, rightDecreaseSidePanels }) do
+        button:show()
+    end
+
+    addEvent(function()
+        if gamewindowActive then
+            return
+        end
+        modules.game_widgets.setIconRow(false)
+        modules.client_topmenu.dockPing()
+        modules.game_cooldown.updateDock()
+        -- Full screen sets the same things to true itself (applyExtendedViewLayout).
+        if currentViewMode ~= VIEW_FULLSCREEN then
+            setPanelsExtended(false)
+        end
+    end)
+end
+
+-- Sizes the map to the room between the side panels, in the shape of the whole screen: the map
+-- is cropped by its own shape (MapView::calcFramebufferSource), so the same shape shows the same
+-- squares. The chat takes what is left under it.
+local fittingGamewindow = false
+function fitGamewindow()
+    if not gamewindowActive or fittingGamewindow then
+        return
+    end
+    local screen, room = gameRootPanel:getSize(), gameWindowFrame:getWidth()
+    local top = gameTopPanel:isVisible() and gameTopPanel:getHeight() or 0
+    local bars = math.max(0, gameBottomPanel:getY() - bottomSplitter:getY() - bottomSplitter:getHeight())
+    local tallest = screen.height - top - bars - GAMEWINDOW_CHAT_HEIGHT
+    if room < 100 or tallest < 100 then
+        return
+    end
+
+    -- The engine draws the map 1 px inside its widget on every side (UIMap::updateMapSize).
+    local shape = (screen.width - 2) / (screen.height - 2)
+    local width = room
+    local height = math.floor((width - 2) / shape + 2.5)
+    if height > tallest then
+        height = tallest
+        width = math.floor((height - 2) * shape + 2.5)
+    end
+
+    fittingGamewindow = true
+    gameMapPanel:setSize({ width = width, height = height })
+    bottomSplitter:setMarginBottom(screen.height - top - height)
+    fittingGamewindow = false
 end
 
 function limitZoom()

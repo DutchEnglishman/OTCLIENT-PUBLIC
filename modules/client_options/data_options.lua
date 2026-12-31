@@ -217,6 +217,15 @@ return {
     showTimestampsInConsole           = true,
     showLevelsInConsole               = true,
     openPrivateMessageTabs            = false,
+    -- The answers of NPCs in the NPCs tab (on) or in Local Chat (off). See game_console.
+    npcChatTab                        = {
+        value = true,
+        action = function(value, options, controller, panels, extraWidgets)
+            if modules.game_console and modules.game_console.updateNpcChat then
+                modules.game_console.updateNpcChat(value)
+            end
+        end
+    },
     -- On by default (see the one-time flip in options.lua setup). On, the log
     -- keeps only the status lines that name the player or address them
     -- directly, which drops every "<someone else> loses N hitpoints due to an
@@ -728,6 +737,12 @@ return {
         value = true,
         action = function(value, options, controller, panels, extraWidgets)
             modules.game_interface.getLeftPanel():setOn(value)
+            if modules.client_topmenu and modules.client_topmenu.dockPing then
+                modules.client_topmenu.dockPing()
+            end
+            if modules.game_cooldown and modules.game_cooldown.updateDock then
+                modules.game_cooldown.updateDock()
+            end
             -- Update action bars when left panel visibility changes
             if modules.game_actionbar and modules.game_actionbar.updateVisibleWidgetsExternal then
                 addEvent(function()

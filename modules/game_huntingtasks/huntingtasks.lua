@@ -58,6 +58,9 @@ local function canStartAgain(task)
     return task.runs < state.maxRuns or taskRepeats(task)
 end
 
+-- One monster of a group task (HuntingTaskCreature in huntingtasks.otui).
+local CELL_WIDTH = 98
+
 local function emptyOutfit()
     return {type = 0, head = 0, body = 0, legs = 0, feet = 0, addons = 0}
 end
@@ -73,6 +76,14 @@ local function showCreature(parent, outfit)
     local widget = box:getChildById('creature')
     widget:setOutfit(outfit)
     local inner = box:getWidth() - 2
+    -- The client puts what is really drawn in the middle (Mike, 31 Dec 2026: Sea Serpent,
+    -- Bonebeast and Mutated Tiger hung to one side). An older client keeps the way below.
+    if widget.setCreatureMiddle then
+        widget:setCreatureMiddle(true)
+        widget:setWidth(inner)
+        widget:setHeight(inner)
+        return
+    end
     local size = inner
     if outfit.type and outfit.type > 0 then
         local thing = g_things.getThingType(outfit.type, ThingCategoryCreature)
@@ -199,22 +210,34 @@ local function refreshDetail()
     local grid = #list > 1
     detail:getChildById('counts'):setText(grid and tr('Counts the monsters below') or ('Counts: ' .. table.concat(task.monsters or {}, ', ')))
     if grid then
+        local nameHeight = 0
         for _, entry in ipairs(list) do
             local cell = g_ui.createWidget('HuntingTaskCreature', creatures)
             showCreature(cell, entry.outfit)
             local name = (entry.name or ''):gsub("(%a)([%w']*)", function(first, rest) return first:upper() .. rest end)
-            cell:getChildById('name'):setText(name)
+            -- A name wider than its cell goes on two lines (Barbarian / Headsplitter).
+            local label = cell:getChildById('name')
+            label:setText(name)
+            if label:getTextSize().width > CELL_WIDTH then
+                local first, rest = name:match('^(%S+)%s+(.+)$')
+                if first then
+                    label:setText(first .. '\n' .. rest)
+                    nameHeight = 12
+                end
+            end
             cell:setTooltip(name)
         end
+        local cellHeight = 62 + nameHeight
+        creatures:getLayout():setCellSize({ width = CELL_WIDTH, height = cellHeight })
         -- As many columns as really fit (the grid wraps on its own); counting 4 made the
         -- box too short when only 3 fit, so a third row (Spider, Bug) was cut off.
         local columns = 4
         local width = creatures:getWidth()
         if width > 0 then
-            columns = math.max(1, math.floor((width + 2) / (98 + 2)))
+            columns = math.max(1, math.floor((width + 2) / (CELL_WIDTH + 2)))
         end
         local rows = math.ceil(#list / columns)
-        creatures:setHeight(rows * 62 + (rows - 1) * 2)
+        creatures:setHeight(rows * cellHeight + (rows - 1) * 2)
     else
         creatures:setHeight(0)
     end

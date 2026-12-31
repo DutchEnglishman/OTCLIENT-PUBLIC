@@ -5,6 +5,11 @@ end
 -- @docclass
 UIMessageBox = extends(UIMiniWindow, 'UIMessageBox')
 
+-- Always solid: the side panel window opacity is for side windows, a question over another
+-- window has to be readable (Mike, 31 Dec 2026).
+function UIMessageBox:setFrameOpacity()
+end
+
 -- messagebox cannot be created from otui files
 function UIMessageBox.create(title, okCallback, cancelCallback)
     local calendar = UIMessageBox.internalCreate()

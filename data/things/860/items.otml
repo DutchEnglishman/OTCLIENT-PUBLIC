@@ -7,6 +7,9 @@
 // this one, so a hanging drawn with its own tile is partly hidden behind it
 // (Tile::isDrawnWithNeighbour, src/client/tile.cpp).
 items
+  15933
+    // small brown piece at the foot of a wall (server 16908)
+    draw-with-tile: 1 0
   27479
     // depot notice board, south wall, west half (server 28307)
     draw-with-tile: 1 0
@@ -1571,34 +1574,49 @@ items
   // Update of 25 Dec 2026: butterflies A 100, B 120 and C 75 ms, arcane conduits 100 ms.
   29301
     ticks-per-frame: 100
+    critter-loops: 29301 30591 30592
   29302
-    ticks-per-frame: 120
+    ticks-per-frame: 100
+    critter-loops: 29302 30593 30594
   29303
-    ticks-per-frame: 75
+    ticks-per-frame: 100
+    critter-loops: 29303 30595 30596
   29304
     ticks-per-frame: 100
+    critter-loops: 29304 30597 30598
   29305
-    ticks-per-frame: 120
+    ticks-per-frame: 100
+    critter-loops: 29305 30599 30600
   29306
-    ticks-per-frame: 75
+    ticks-per-frame: 100
+    critter-loops: 29306 30601 30602
   29307
     ticks-per-frame: 100
+    critter-loops: 29307 30603 30604
   29308
-    ticks-per-frame: 120
+    ticks-per-frame: 100
+    critter-loops: 29308 30605 30606
   29309
-    ticks-per-frame: 75
+    ticks-per-frame: 100
+    critter-loops: 29309 30607 30608
   29310
     ticks-per-frame: 100
+    critter-loops: 29310 30609 30610
   29311
-    ticks-per-frame: 120
+    ticks-per-frame: 100
+    critter-loops: 29311 30611 30612
   29312
-    ticks-per-frame: 75
+    ticks-per-frame: 100
+    critter-loops: 29312 30613 30614
   29313
     ticks-per-frame: 100
+    critter-loops: 29313 30615 30616
   29314
-    ticks-per-frame: 120
+    ticks-per-frame: 100
+    critter-loops: 29314 30617 30618
   29315
-    ticks-per-frame: 75
+    ticks-per-frame: 100
+    critter-loops: 29315 30619 30620
   30154
     ticks-per-frame: 100
   30155
@@ -1606,37 +1624,1102 @@ items
   // Swimming fish (Kuro, 25 Dec 2026): 100 ms.
   30238
     ticks-per-frame: 100
+    critter-loops: 30238 30239 30240
   30239
     ticks-per-frame: 100
+    critter-loops: 30238 30239 30240
   30240
     ticks-per-frame: 100
+    critter-loops: 30238 30239 30240
   30241
     ticks-per-frame: 100
+    critter-loops: 30241 30242 30243
   30242
     ticks-per-frame: 100
+    critter-loops: 30241 30242 30243
   30243
     ticks-per-frame: 100
+    critter-loops: 30241 30242 30243
   30244
     ticks-per-frame: 100
+    critter-loops: 30244 30245 30246
   30245
     ticks-per-frame: 100
+    critter-loops: 30244 30245 30246
   30246
     ticks-per-frame: 100
+    critter-loops: 30244 30245 30246
   30247
     ticks-per-frame: 100
+    critter-loops: 30247 30248 30249
   30248
     ticks-per-frame: 100
+    critter-loops: 30247 30248 30249
   30249
     ticks-per-frame: 100
+    critter-loops: 30247 30248 30249
   30250
     ticks-per-frame: 100
+    critter-loops: 30250 30251 30252
   30251
     ticks-per-frame: 100
+    critter-loops: 30250 30251 30252
   30252
     ticks-per-frame: 100
+    critter-loops: 30250 30251 30252
   30253
     ticks-per-frame: 100
+    critter-loops: 30253 30254 30255
   30254
     ticks-per-frame: 100
+    critter-loops: 30253 30254 30255
   30255
+    ticks-per-frame: 100
+    critter-loops: 30253 30254 30255
+  // Backpacks, chests and obelisks (30 Dec 2026): 100 ms.
+  30265
+    ticks-per-frame: 100
+  30266
+    ticks-per-frame: 100
+  30267
+    ticks-per-frame: 100
+  30268
+    ticks-per-frame: 100
+  30269
+    ticks-per-frame: 100
+  30270
+    ticks-per-frame: 100
+  30271
+    ticks-per-frame: 100
+  30272
+    ticks-per-frame: 100
+  30273
+    ticks-per-frame: 100
+  30274
+    ticks-per-frame: 100
+  30275
+    ticks-per-frame: 100
+  30276
+    ticks-per-frame: 100
+  30277
+    ticks-per-frame: 100
+  30278
+    ticks-per-frame: 100
+  30279
+    ticks-per-frame: 100
+  30280
+    ticks-per-frame: 100
+  30281
+    ticks-per-frame: 100
+  30282
+    ticks-per-frame: 100
+  30283
+    ticks-per-frame: 100
+  30284
+    ticks-per-frame: 100
+  30285
+    ticks-per-frame: 100
+  30286
+    ticks-per-frame: 100
+  30287
+    ticks-per-frame: 100
+  30288
+    ticks-per-frame: 100
+  30289
+    ticks-per-frame: 100
+  30290
+    ticks-per-frame: 100
+  30291
+    ticks-per-frame: 100
+  30292
+    ticks-per-frame: 100
+  30293
+    ticks-per-frame: 100
+  30294
+    ticks-per-frame: 100
+  30295
+    ticks-per-frame: 100
+  30296
+    ticks-per-frame: 100
+  30297
+    ticks-per-frame: 100
+  30298
+    ticks-per-frame: 100
+  30299
+    ticks-per-frame: 100
+  30300
+    ticks-per-frame: 100
+  30301
+    ticks-per-frame: 100
+  30302
+    ticks-per-frame: 100
+  30303
+    ticks-per-frame: 100
+  30304
+    ticks-per-frame: 100
+  30305
+    ticks-per-frame: 100
+  30306
+    ticks-per-frame: 100
+  30307
+    ticks-per-frame: 100
+  30308
+    ticks-per-frame: 100
+  30309
+    ticks-per-frame: 100
+  30310
+    ticks-per-frame: 100
+  30311
+    ticks-per-frame: 100
+  30312
+    ticks-per-frame: 100
+  30313
+    ticks-per-frame: 100
+  30314
+    ticks-per-frame: 100
+  30315
+    ticks-per-frame: 100
+  30316
+    ticks-per-frame: 100
+  30317
+    ticks-per-frame: 100
+  30318
+    ticks-per-frame: 100
+  30319
+    ticks-per-frame: 100
+  30320
+    ticks-per-frame: 100
+  30321
+    ticks-per-frame: 100
+  30322
+    ticks-per-frame: 100
+  30323
+    ticks-per-frame: 100
+  30324
+    ticks-per-frame: 100
+  30325
+    ticks-per-frame: 100
+  30326
+    ticks-per-frame: 100
+  30327
+    ticks-per-frame: 100
+  30328
+    ticks-per-frame: 100
+  30329
+    ticks-per-frame: 100
+  30330
+    ticks-per-frame: 100
+  30331
+    ticks-per-frame: 100
+  30332
+    ticks-per-frame: 100
+  30333
+    ticks-per-frame: 100
+  30334
+    ticks-per-frame: 100
+  30335
+    ticks-per-frame: 100
+  30336
+    ticks-per-frame: 100
+  30337
+    ticks-per-frame: 100
+  30338
+    ticks-per-frame: 100
+  30339
+    ticks-per-frame: 100
+  30340
+    ticks-per-frame: 100
+  30341
+    ticks-per-frame: 100
+  30342
+    ticks-per-frame: 100
+  30343
+    ticks-per-frame: 100
+  30344
+    ticks-per-frame: 100
+  30345
+    ticks-per-frame: 100
+  30346
+    ticks-per-frame: 100
+  30347
+    ticks-per-frame: 100
+  30348
+    ticks-per-frame: 100
+  30349
+    ticks-per-frame: 100
+  30350
+    ticks-per-frame: 100
+  30351
+    ticks-per-frame: 100
+  30352
+    ticks-per-frame: 100
+  30353
+    ticks-per-frame: 100
+  30354
+    ticks-per-frame: 100
+  30355
+    ticks-per-frame: 100
+  30356
+    ticks-per-frame: 100
+  30357
+    ticks-per-frame: 100
+  30358
+    ticks-per-frame: 100
+  30359
+    ticks-per-frame: 100
+  30360
+    ticks-per-frame: 100
+  30361
+    ticks-per-frame: 100
+  30362
+    ticks-per-frame: 100
+  30363
+    ticks-per-frame: 100
+  30364
+    ticks-per-frame: 100
+  30365
+    ticks-per-frame: 100
+  30366
+    ticks-per-frame: 100
+  30367
+    ticks-per-frame: 100
+  30368
+    ticks-per-frame: 100
+  30369
+    ticks-per-frame: 100
+  30370
+    ticks-per-frame: 100
+  30371
+    ticks-per-frame: 100
+  30372
+    ticks-per-frame: 100
+  30373
+    ticks-per-frame: 100
+  30374
+    ticks-per-frame: 100
+  30375
+    ticks-per-frame: 100
+  30376
+    ticks-per-frame: 100
+  30377
+    ticks-per-frame: 100
+  30378
+    ticks-per-frame: 100
+  30379
+    ticks-per-frame: 100
+  30380
+    ticks-per-frame: 100
+  30381
+    ticks-per-frame: 100
+  30382
+    ticks-per-frame: 100
+  30383
+    ticks-per-frame: 100
+  30384
+    ticks-per-frame: 100
+  30385
+    ticks-per-frame: 100
+  30386
+    ticks-per-frame: 100
+  30387
+    ticks-per-frame: 100
+  30388
+    ticks-per-frame: 100
+  30389
+    ticks-per-frame: 100
+  30390
+    ticks-per-frame: 100
+  30391
+    ticks-per-frame: 100
+  30392
+    ticks-per-frame: 100
+  30393
+    ticks-per-frame: 100
+  30394
+    ticks-per-frame: 100
+  30395
+    ticks-per-frame: 100
+  30396
+    ticks-per-frame: 100
+  30397
+    ticks-per-frame: 100
+  30398
+    ticks-per-frame: 100
+  30399
+    ticks-per-frame: 100
+  30428
+    ticks-per-frame: 100
+  30429
+    ticks-per-frame: 100
+  30430
+    ticks-per-frame: 100
+  30431
+    ticks-per-frame: 100
+  30432
+    ticks-per-frame: 100
+  30433
+    ticks-per-frame: 100
+  30434
+    ticks-per-frame: 100
+  30435
+    ticks-per-frame: 100
+  30436
+    ticks-per-frame: 100
+  30437
+    ticks-per-frame: 100
+  30438
+    ticks-per-frame: 100
+  30439
+    ticks-per-frame: 100
+  30440
+    ticks-per-frame: 100
+  30441
+    ticks-per-frame: 100
+  30442
+    ticks-per-frame: 100
+  30443
+    ticks-per-frame: 100
+  30444
+    ticks-per-frame: 100
+  30445
+    ticks-per-frame: 100
+  30446
+    ticks-per-frame: 100
+  30447
+    ticks-per-frame: 100
+  30448
+    ticks-per-frame: 100
+  30449
+    ticks-per-frame: 100
+  30450
+    ticks-per-frame: 100
+  30451
+    ticks-per-frame: 100
+  30452
+    ticks-per-frame: 100
+  30453
+    ticks-per-frame: 100
+  30454
+    ticks-per-frame: 100
+  30455
+    ticks-per-frame: 100
+  30485
+    ticks-per-frame: 100
+  30486
+    ticks-per-frame: 100
+  30487
+    ticks-per-frame: 100
+  30488
+    ticks-per-frame: 100
+  30490
+    ticks-per-frame: 100
+  30491
+    ticks-per-frame: 100
+  30492
+    ticks-per-frame: 100
+  30493
+    ticks-per-frame: 100
+  30495
+    ticks-per-frame: 100
+  30496
+    ticks-per-frame: 100
+  30497
+    ticks-per-frame: 100
+  30498
+    ticks-per-frame: 100
+  30500
+    ticks-per-frame: 100
+  30501
+    ticks-per-frame: 100
+  30502
+    ticks-per-frame: 100
+  30503
+    ticks-per-frame: 100
+  30505
+    ticks-per-frame: 100
+  30506
+    ticks-per-frame: 100
+  30507
+    ticks-per-frame: 100
+  30508
+    ticks-per-frame: 100
+  30510
+    ticks-per-frame: 100
+  30511
+    ticks-per-frame: 100
+  30512
+    ticks-per-frame: 100
+  30513
+    ticks-per-frame: 100
+  30515
+    ticks-per-frame: 100
+  30516
+    ticks-per-frame: 100
+  30517
+    ticks-per-frame: 100
+  30518
+    ticks-per-frame: 100
+  30520
+    ticks-per-frame: 100
+  30521
+    ticks-per-frame: 100
+  30522
+    ticks-per-frame: 100
+  30523
+    ticks-per-frame: 100
+  30525
+    ticks-per-frame: 100
+  30526
+    ticks-per-frame: 100
+  30527
+    ticks-per-frame: 100
+  30528
+    ticks-per-frame: 100
+  30529
+    ticks-per-frame: 100
+  30530
+    ticks-per-frame: 100
+  30531
+    ticks-per-frame: 100
+  30532
+    ticks-per-frame: 100
+  30533
+    ticks-per-frame: 100
+  30534
+    ticks-per-frame: 100
+  30535
+    ticks-per-frame: 100
+  30536
+    ticks-per-frame: 100
+  30537
+    ticks-per-frame: 100
+  30538
+    ticks-per-frame: 100
+  30539
+    ticks-per-frame: 100
+  30540
+    ticks-per-frame: 100
+  30541
+    ticks-per-frame: 100
+  30542
+    ticks-per-frame: 100
+  30543
+    ticks-per-frame: 100
+  30544
+    ticks-per-frame: 100
+  30545
+    ticks-per-frame: 100
+  30546
+    ticks-per-frame: 100
+  30547
+    ticks-per-frame: 100
+  30548
+    ticks-per-frame: 100
+  30549
+    ticks-per-frame: 100
+  30550
+    ticks-per-frame: 100
+  30551
+    ticks-per-frame: 100
+  30552
+    ticks-per-frame: 100
+  30553
+    ticks-per-frame: 100
+  30554
+    ticks-per-frame: 100
+  30555
+    ticks-per-frame: 100
+  30556
+    ticks-per-frame: 100
+  30557
+    ticks-per-frame: 100
+  30558
+    ticks-per-frame: 100
+  30559
+    ticks-per-frame: 100
+  30560
+    ticks-per-frame: 100
+  30561
+    ticks-per-frame: 100
+  30562
+    ticks-per-frame: 100
+  30563
+    ticks-per-frame: 100
+  30564
+    ticks-per-frame: 100
+  30565
+    ticks-per-frame: 100
+  30566
+    ticks-per-frame: 100
+  30567
+    ticks-per-frame: 100
+  30568
+    ticks-per-frame: 100
+  30569
+    ticks-per-frame: 100
+  30570
+    ticks-per-frame: 100
+  30571
+    ticks-per-frame: 100
+  30572
+    ticks-per-frame: 100
+  30573
+    ticks-per-frame: 100
+  30574
+    ticks-per-frame: 100
+  // Kuro's animals (30 Dec 2026), see src/client/critterloops.h
+  30591
+    ticks-per-frame: 100
+  30592
+    ticks-per-frame: 100
+  30593
+    ticks-per-frame: 100
+  30594
+    ticks-per-frame: 100
+  30595
+    ticks-per-frame: 100
+  30596
+    ticks-per-frame: 100
+  30597
+    ticks-per-frame: 100
+  30598
+    ticks-per-frame: 100
+  30599
+    ticks-per-frame: 100
+  30600
+    ticks-per-frame: 100
+  30601
+    ticks-per-frame: 100
+  30602
+    ticks-per-frame: 100
+  30603
+    ticks-per-frame: 100
+  30604
+    ticks-per-frame: 100
+  30605
+    ticks-per-frame: 100
+  30606
+    ticks-per-frame: 100
+  30607
+    ticks-per-frame: 100
+  30608
+    ticks-per-frame: 100
+  30609
+    ticks-per-frame: 100
+  30610
+    ticks-per-frame: 100
+  30611
+    ticks-per-frame: 100
+  30612
+    ticks-per-frame: 100
+  30613
+    ticks-per-frame: 100
+  30614
+    ticks-per-frame: 100
+  30615
+    ticks-per-frame: 100
+  30616
+    ticks-per-frame: 100
+  30617
+    ticks-per-frame: 100
+  30618
+    ticks-per-frame: 100
+  30619
+    ticks-per-frame: 100
+  30620
+    ticks-per-frame: 100
+  30621
+    ticks-per-frame: 100
+    critter-loops: 30621 30622 30623
+  30622
+    ticks-per-frame: 100
+  30623
+    ticks-per-frame: 100
+  30624
+    ticks-per-frame: 100
+    critter-loops: 30624 30625 30626
+  30625
+    ticks-per-frame: 100
+  30626
+    ticks-per-frame: 100
+  30627
+    ticks-per-frame: 100
+    critter-loops: 30627 30628 30629
+  30628
+    ticks-per-frame: 100
+  30629
+    ticks-per-frame: 100
+  30630
+    ticks-per-frame: 100
+    critter-loops: 30630 30631 30632
+  30631
+    ticks-per-frame: 100
+  30632
+    ticks-per-frame: 100
+  30633
+    ticks-per-frame: 100
+    critter-loops: 30633 30634 30635
+  30634
+    ticks-per-frame: 100
+  30635
+    ticks-per-frame: 100
+  30636
+    ticks-per-frame: 100
+    critter-loops: 30636 30637 30638
+  30637
+    ticks-per-frame: 100
+  30638
+    ticks-per-frame: 100
+  30639
+    ticks-per-frame: 100
+    critter-loops: 30639 30640 30641
+  30640
+    ticks-per-frame: 100
+  30641
+    ticks-per-frame: 100
+  30642
+    ticks-per-frame: 100
+    critter-loops: 30642 30643 30644
+  30643
+    ticks-per-frame: 100
+  30644
+    ticks-per-frame: 100
+  30645
+    ticks-per-frame: 100
+    critter-loops: 30645 30646 30647
+  30646
+    ticks-per-frame: 100
+  30647
+    ticks-per-frame: 100
+  30648
+    ticks-per-frame: 100
+    critter-loops: 30648 30649 30650
+  30649
+    ticks-per-frame: 100
+  30650
+    ticks-per-frame: 100
+  30651
+    ticks-per-frame: 100
+    critter-loops: 30651 30652 30653
+  30652
+    ticks-per-frame: 100
+  30653
+    ticks-per-frame: 100
+  30654
+    ticks-per-frame: 100
+    critter-loops: 30654 30655 30656
+  30655
+    ticks-per-frame: 100
+  30656
+    ticks-per-frame: 100
+  30657
+    ticks-per-frame: 100
+    critter-loops: 30657 30658 30659
+  30658
+    ticks-per-frame: 100
+  30659
+    ticks-per-frame: 100
+  30660
+    ticks-per-frame: 100
+    critter-loops: 30660 30661 30662
+  30661
+    ticks-per-frame: 100
+  30662
+    ticks-per-frame: 100
+  30663
+    ticks-per-frame: 100
+    critter-loops: 30663 30664 30665
+  30664
+    ticks-per-frame: 100
+  30665
+    ticks-per-frame: 100
+  30666
+    ticks-per-frame: 100
+    critter-loops: 30666 30667 30668
+  30667
+    ticks-per-frame: 100
+  30668
+    ticks-per-frame: 100
+  30669
+    ticks-per-frame: 100
+    critter-loops: 30669 30670 30671
+  30670
+    ticks-per-frame: 100
+  30671
+    ticks-per-frame: 100
+  30672
+    ticks-per-frame: 100
+    critter-loops: 30672 30673 30674
+  30673
+    ticks-per-frame: 100
+  30674
+    ticks-per-frame: 100
+  30675
+    ticks-per-frame: 100
+    critter-loops: 30675 30676 30677
+  30676
+    ticks-per-frame: 100
+  30677
+    ticks-per-frame: 100
+  30678
+    ticks-per-frame: 100
+    critter-loops: 30678 30679 30680
+  30679
+    ticks-per-frame: 100
+  30680
+    ticks-per-frame: 100
+  30681
+    ticks-per-frame: 100
+    critter-loops: 30681 30682 30683
+  30682
+    ticks-per-frame: 100
+  30683
+    ticks-per-frame: 100
+  30684
+    ticks-per-frame: 100
+    critter-loops: 30684 30685 30686
+  30685
+    ticks-per-frame: 100
+  30686
+    ticks-per-frame: 100
+  30687
+    ticks-per-frame: 100
+    critter-loops: 30687 30688 30689
+  30688
+    ticks-per-frame: 100
+  30689
+    ticks-per-frame: 100
+  30690
+    ticks-per-frame: 100
+    critter-loops: 30690 30691 30692
+  30691
+    ticks-per-frame: 100
+  30692
+    ticks-per-frame: 100
+  30693
+    ticks-per-frame: 100
+    critter-loops: 30693 30694 30695
+  30694
+    ticks-per-frame: 100
+  30695
+    ticks-per-frame: 100
+  30696
+    ticks-per-frame: 100
+    critter-loops: 30696 30697 30698
+  30697
+    ticks-per-frame: 100
+  30698
+    ticks-per-frame: 100
+  30699
+    ticks-per-frame: 100
+    critter-loops: 30699 30700 30701
+  30700
+    ticks-per-frame: 100
+  30701
+    ticks-per-frame: 100
+  30702
+    ticks-per-frame: 100
+    critter-loops: 30702 30703 30704
+  30703
+    ticks-per-frame: 100
+  30704
+    ticks-per-frame: 100
+  30705
+    ticks-per-frame: 100
+    critter-loops: 30705 30706 30707
+  30706
+    ticks-per-frame: 100
+  30707
+    ticks-per-frame: 100
+  30708
+    ticks-per-frame: 100
+    critter-loops: 30708 30709 30710
+  30709
+    ticks-per-frame: 100
+  30710
+    ticks-per-frame: 100
+  30711
+    ticks-per-frame: 100
+    critter-loops: 30711 30712 30713
+  30712
+    ticks-per-frame: 100
+  30713
+    ticks-per-frame: 100
+  30714
+    ticks-per-frame: 100
+    critter-loops: 30714 30715 30716
+  30715
+    ticks-per-frame: 100
+  30716
+    ticks-per-frame: 100
+  30717
+    ticks-per-frame: 100
+    critter-loops: 30717 30718 30719
+  30718
+    ticks-per-frame: 100
+  30719
+    ticks-per-frame: 100
+  30720
+    ticks-per-frame: 100
+    critter-loops: 30720 30721 30722
+  30721
+    ticks-per-frame: 100
+  30722
+    ticks-per-frame: 100
+  30723
+    ticks-per-frame: 100
+    critter-loops: 30723 30724 30725
+  30724
+    ticks-per-frame: 100
+  30725
+    ticks-per-frame: 100
+  30726
+    ticks-per-frame: 100
+    critter-loops: 30726 30727 30728
+  30727
+    ticks-per-frame: 100
+  30728
+    ticks-per-frame: 100
+  30729
+    ticks-per-frame: 100
+    critter-loops: 30729 30730 30731
+  30730
+    ticks-per-frame: 100
+  30731
+    ticks-per-frame: 100
+  30732
+    ticks-per-frame: 100
+    critter-loops: 30732 30733 30734
+  30733
+    ticks-per-frame: 100
+  30734
+    ticks-per-frame: 100
+  30735
+    ticks-per-frame: 100
+    critter-loops: 30735 30736 30737
+  30736
+    ticks-per-frame: 100
+  30737
+    ticks-per-frame: 100
+  30738
+    ticks-per-frame: 100
+    critter-loops: 30738 30739 30740
+  30739
+    ticks-per-frame: 100
+  30740
+    ticks-per-frame: 100
+  30741
+    ticks-per-frame: 100
+    critter-loops: 30741 30742 30743
+  30742
+    ticks-per-frame: 100
+  30743
+    ticks-per-frame: 100
+  30744
+    ticks-per-frame: 100
+    critter-loops: 30744 30745 30746
+  30745
+    ticks-per-frame: 100
+  30746
+    ticks-per-frame: 100
+  30747
+    ticks-per-frame: 100
+    critter-loops: 30747 30748 30749
+  30748
+    ticks-per-frame: 100
+  30749
+    ticks-per-frame: 100
+  30750
+    ticks-per-frame: 100
+    critter-loops: 30750 30751 30752
+  30751
+    ticks-per-frame: 100
+  30752
+    ticks-per-frame: 100
+  30753
+    ticks-per-frame: 100
+    critter-loops: 30753 30754 30755
+  30754
+    ticks-per-frame: 100
+  30755
+    ticks-per-frame: 100
+  30756
+    ticks-per-frame: 100
+    critter-loops: 30756 30757 30758
+  30757
+    ticks-per-frame: 100
+  30758
+    ticks-per-frame: 100
+  30759
+    ticks-per-frame: 100
+    critter-loops: 30759 30760 30761
+  30760
+    ticks-per-frame: 100
+  30761
+    ticks-per-frame: 100
+  30762
+    ticks-per-frame: 100
+    critter-loops: 30762 30763 30764
+  30763
+    ticks-per-frame: 100
+  30764
+    ticks-per-frame: 100
+  30765
+    ticks-per-frame: 100
+    critter-loops: 30765 30766 30767
+  30766
+    ticks-per-frame: 100
+  30767
+    ticks-per-frame: 100
+  30768
+    ticks-per-frame: 100
+    critter-loops: 30768 30769 30770
+  30769
+    ticks-per-frame: 100
+  30770
+    ticks-per-frame: 100
+  30771
+    ticks-per-frame: 100
+    critter-loops: 30771 30772 30773
+  30772
+    ticks-per-frame: 100
+  30773
+    ticks-per-frame: 100
+  30774
+    ticks-per-frame: 100
+    critter-loops: 30774 30775 30776
+  30775
+    ticks-per-frame: 100
+  30776
+    ticks-per-frame: 100
+  30777
+    ticks-per-frame: 100
+    critter-loops: 30777 30778 30779
+  30778
+    ticks-per-frame: 100
+  30779
+    ticks-per-frame: 100
+  30780
+    ticks-per-frame: 100
+    critter-loops: 30780 30781 30782
+  30781
+    ticks-per-frame: 100
+  30782
+    ticks-per-frame: 100
+  30783
+    ticks-per-frame: 100
+    critter-loops: 30783 30784 30785
+  30784
+    ticks-per-frame: 100
+  30785
+    ticks-per-frame: 100
+  30786
+    ticks-per-frame: 100
+    critter-loops: 30786 30787 30788
+  30787
+    ticks-per-frame: 100
+  30788
+    ticks-per-frame: 100
+  30789
+    ticks-per-frame: 100
+    critter-loops: 30789 30790 30791
+  30790
+    ticks-per-frame: 100
+  30791
+    ticks-per-frame: 100
+  30792
+    ticks-per-frame: 100
+    critter-loops: 30792 30793 30794
+  30793
+    ticks-per-frame: 100
+  30794
+    ticks-per-frame: 100
+  30795
+    ticks-per-frame: 100
+    critter-loops: 30795 30796 30797
+  30796
+    ticks-per-frame: 100
+  30797
+    ticks-per-frame: 100
+  30798
+    ticks-per-frame: 100
+    critter-loops: 30798 30799 30800
+  30799
+    ticks-per-frame: 100
+  30800
+    ticks-per-frame: 100
+  30801
+    ticks-per-frame: 100
+    critter-loops: 30801 30802 30803
+  30802
+    ticks-per-frame: 100
+  30803
+    ticks-per-frame: 100
+  30804
+    ticks-per-frame: 100
+    critter-loops: 30804 30805 30806
+  30805
+    ticks-per-frame: 100
+  30806
+    ticks-per-frame: 100
+  30807
+    ticks-per-frame: 100
+    critter-loops: 30807 30808 30809
+  30808
+    ticks-per-frame: 100
+  30809
+    ticks-per-frame: 100
+  30810
+    ticks-per-frame: 100
+    critter-loops: 30810 30811 30812
+    critter-away: 30813 30814 30830
+    critter-away-seconds: 300
+  30811
+    ticks-per-frame: 100
+  30812
+    ticks-per-frame: 100
+  30813
+    ticks-per-frame: 100
+  30814
+    ticks-per-frame: 100
+  30815
+    ticks-per-frame: 100
+    critter-loops: 30815 30816 30817
+    critter-away: 30818 30819 30830
+    critter-away-seconds: 300
+  30816
+    ticks-per-frame: 100
+  30817
+    ticks-per-frame: 100
+  30818
+    ticks-per-frame: 100
+  30819
+    ticks-per-frame: 100
+  30820
+    ticks-per-frame: 100
+    critter-loops: 30820 30821 30822
+    critter-away: 30823 30824 30830
+    critter-away-seconds: 300
+  30821
+    ticks-per-frame: 100
+  30822
+    ticks-per-frame: 100
+  30823
+    ticks-per-frame: 100
+  30824
+    ticks-per-frame: 100
+  30825
+    ticks-per-frame: 100
+    critter-loops: 30825 30826 30827
+    critter-away: 30828 30829 30830
+    critter-away-seconds: 300
+  30826
+    ticks-per-frame: 100
+  30827
+    ticks-per-frame: 100
+  30828
+    ticks-per-frame: 100
+  30829
+    ticks-per-frame: 100
+  30831
     ticks-per-frame: 100
